@@ -8,25 +8,25 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --paper: #f5f5f2;
-    --raise: #ffffff;
-    --side: #efeee9;
-    --line: rgba(28, 28, 26, 0.09);
-    --ink: #1c1c1a;
-    --ink2: #55544e;
-    --ink3: #7d7c75;
-    --accent: #1f6b5e;
-    --accent-hover: #185649;
-    --warn: #8a5a10;
-    --ok: #2f6b45;
+    --bg: #0b0d12;
+    --surface: #12151c;
+    --card: #161a23;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #c9ced8;
+    --heading: #f2f4f8;
+    --muted: #7b8394;
+    --accent: #7db4ff;
+    --accent-btn: #2563eb;
+    --ok: #5ee0a0;
+    --warn: #f5b84b;
     --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
     --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
   }
   html { scroll-behavior: smooth; }
   body {
     font-family: var(--sans);
-    background: var(--paper);
-    color: var(--ink2);
+    background: var(--bg);
+    color: var(--text);
     font-size: 17px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
@@ -35,168 +35,149 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .container { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
 
-  /* Navigation */
-  nav { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
   nav .container { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--ink); text-decoration: none; }
-  .mark { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .brand { font-weight: 600; font-size: 16px; color: var(--heading); text-decoration: none; }
   .nav-links { display: flex; align-items: center; gap: 28px; }
-  .nav-links a { color: var(--ink2); text-decoration: none; font-size: 15px; }
-  .nav-links a:not(.btn):hover { color: var(--ink); }
-  .nav-links a.btn, .nav-links a.btn:hover { color: #fff; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  .nav-links a:hover { color: var(--heading); }
 
   /* Buttons */
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
     height: 44px; padding: 0 20px; border-radius: 8px;
-    background: var(--accent); border: 1px solid var(--accent); color: #fff;
+    background: var(--accent-btn); border: 1px solid var(--accent-btn); color: #fff;
     font: 500 15px/1 var(--sans); text-decoration: none; white-space: nowrap;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:hover { background: #1d4ed8; border-color: #1d4ed8; }
   .btn-lg { height: 48px; padding: 0 24px; }
   .btn-s { height: 34px; padding: 0 14px; font-size: 14px; }
-  .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
-  .btn-ghost:hover { background: var(--raise); border-color: rgba(28, 28, 26, 0.18); }
-  .btn-link { background: transparent; border-color: transparent; color: var(--accent); padding: 0 4px; }
-  .btn-link:hover { background: transparent; border-color: transparent; text-decoration: underline; }
+  .btn-ghost { background: transparent; border-color: var(--line); color: var(--heading); }
+  .btn-ghost:hover { background: var(--card); border-color: rgba(255, 255, 255, 0.16); }
+  .btn-fix { background: linear-gradient(90deg, #7dd3fc, #a5b4fc); border-color: transparent; color: #0b0d12; font-weight: 600; }
+  .btn-fix:hover { background: linear-gradient(90deg, #7dd3fc, #a5b4fc); filter: brightness(1.05); }
+  .nav-links a.btn, .nav-links a.btn:hover { color: #fff; }
 
   /* Hero */
-  .hero { padding: 88px 0 72px; }
+  .hero { padding: 88px 0 80px; }
   .hero-text { max-width: 680px; }
-  .eyebrow { font-size: 14px; color: var(--ink3); margin-bottom: 16px; }
-  h1 {
-    font-size: 56px; line-height: 1.06; font-weight: 600; color: var(--ink);
-    letter-spacing: -0.025em; margin-bottom: 20px;
-  }
-  .lead { font-size: 19px; color: var(--ink2); max-width: 560px; margin-bottom: 32px; }
+  .eyebrow { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  h1 { font-size: 56px; line-height: 1.06; font-weight: 600; color: var(--heading); letter-spacing: -0.025em; margin-bottom: 20px; }
+  .lead { font-size: 19px; color: var(--text); max-width: 560px; margin-bottom: 32px; }
   .cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .meta { font-size: 14px; color: var(--ink3); margin-left: 8px; }
-  .dl-count { margin-top: 16px; font-size: 14px; color: var(--ink3); min-height: 1.4em; }
-  .dl-count strong { color: var(--ink); font-weight: 500; }
+  .meta { font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .dl-count { margin-top: 8px; font-size: 14px; color: var(--muted); min-height: 1.4em; }
+  .dl-count strong { color: var(--heading); font-weight: 500; }
 
-  /* App window: the one moment on the first screen */
-  .window {
+  /* App window, mirrors the real app */
+  .app {
     margin-top: 64px;
-    background: var(--raise);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(28, 28, 26, 0.04), 0 30px 60px -40px rgba(28, 28, 26, 0.35);
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    min-height: 440px;
+    box-shadow: 0 40px 80px -48px rgba(0, 0, 0, 0.8);
   }
-  .window-side {
-    background: var(--side);
-    border-right: 1px solid var(--line);
-    padding: 20px 14px;
+  .app-titlebar {
+    height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    background: #090a0e; border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
   }
-  .side-group { font-size: 13px; color: var(--ink3); padding: 0 10px; margin: 12px 0 6px; }
-  .side-group:first-child { margin-top: 0; }
-  .side-item {
-    display: flex; align-items: center; justify-content: space-between;
-    height: 32px; padding: 0 10px; border-radius: 6px;
-    font-size: 14px; color: var(--ink2);
+  .app-titlebar i { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); display: inline-block; }
+  .app-head {
+    display: flex; align-items: center; gap: 20px; padding: 24px 28px;
   }
-  .side-item.active { background: var(--raise); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-  .side-item b { font-weight: 500; font-family: var(--mono); font-size: 12px; color: var(--ink3); }
+  .ring {
+    width: 64px; height: 64px; border-radius: 50%; flex: 0 0 64px;
+    background:
+      radial-gradient(circle, var(--surface) 58%, transparent 60%),
+      conic-gradient(from 200deg, #7dd3fc, #a5b4fc 70%, rgba(255,255,255,0.08) 70%);
+    display: grid; place-items: center;
+    font-size: 22px; font-weight: 600; color: var(--heading);
+  }
+  .ring span { position: relative; }
+  .app-title { font-size: 22px; font-weight: 600; color: var(--heading); }
+  .app-status { font-size: 14px; color: var(--text); margin-top: 4px; display: flex; gap: 8px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
+  .app-status em { font-style: normal; color: var(--muted); margin-left: 6px; font-size: 13px; }
+  .app-head .btn { margin-left: auto; }
 
-  .window-main { display: flex; flex-direction: column; }
-  .window-head {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 18px 24px; border-bottom: 1px solid var(--line);
+  .app-body { display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 0 28px 20px; }
+  .section-tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 8px;
   }
-  .window-title { font-size: 16px; font-weight: 600; color: var(--ink); }
-  .window-sub { font-size: 13px; color: var(--ink3); margin-top: 2px; }
-  .window-actions { display: flex; gap: 8px; }
-
-  .disk { padding: 20px 24px 6px; display: flex; align-items: baseline; justify-content: space-between; }
-  .disk-label { font-size: 14px; color: var(--ink2); }
-  .disk-value { font-family: var(--mono); font-size: 13px; color: var(--ink); }
-  .bar { margin: 10px 24px 18px; height: 6px; border-radius: 3px; background: rgba(28, 28, 26, 0.08); overflow: hidden; }
-  .bar span { display: block; height: 100%; width: 84%; background: var(--accent); }
-
-  .rows { list-style: none; border-top: 1px solid var(--line); }
-  .row {
-    display: grid; grid-template-columns: 18px minmax(0, 1fr) auto;
-    column-gap: 14px; align-items: center; padding: 14px 24px;
-    border-bottom: 1px solid var(--line);
+  .check { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.22); flex: 0 0 18px; }
+  .check.on { background: var(--accent-btn); border-color: var(--accent-btn); }
+  .item-body { flex: 1; min-width: 0; }
+  .item-name { display: block; font-size: 15px; color: var(--heading); }
+  .item-detail { display: block; font-size: 13px; color: var(--muted); }
+  .badge {
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(94, 224, 160, 0.12); color: var(--ok); white-space: nowrap;
   }
-  .row:last-child { border-bottom: 0; }
-  .box { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(28, 28, 26, 0.25); }
-  .box.on { background: var(--accent); border-color: var(--accent); }
-  .row-name { display: block; font-size: 15px; color: var(--ink); }
-  .row-detail { display: block; font-size: 13px; color: var(--ink3); }
-  .state { font-size: 13px; color: var(--ink3); white-space: nowrap; }
-  .state.warn { color: var(--warn); }
+  .badge.opt { background: rgba(125, 180, 255, 0.12); color: var(--accent); }
+  .badge.warn { background: rgba(245, 184, 75, 0.12); color: var(--warn); }
 
-  .window-foot {
-    margin-top: auto; display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); background: var(--side);
+  .activity {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--text);
+    align-self: start;
   }
-  .foot-note { font-size: 13px; color: var(--ink3); }
-  .foot-note strong { color: var(--ink); font-weight: 500; }
+  .activity .title { font-family: var(--sans); font-size: 14px; color: var(--heading); margin-bottom: 10px; }
+  .activity .t { color: var(--muted); }
+
+  .app-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 28px; border-top: 1px solid var(--line);
+  }
+  .toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
+  .switch { width: 36px; height: 20px; border-radius: 10px; background: var(--accent-btn); position: relative; }
+  .switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
   .foot-actions { display: flex; gap: 8px; }
-
-  .log {
-    padding: 14px 24px; border-top: 1px solid var(--line);
-    font-family: var(--mono); font-size: 13px; line-height: 1.8; color: var(--ink2);
-  }
-  .log div { display: flex; gap: 16px; }
-  .log .t { color: var(--ink3); }
-  .log .s { margin-left: auto; color: var(--ok); }
 
   /* Sections */
   section { padding: 104px 0; border-top: 1px solid var(--line); }
   .section-head { max-width: 620px; margin-bottom: 56px; }
   .section-label { font-size: 14px; font-weight: 500; color: var(--accent); margin-bottom: 10px; }
-  h2 { font-size: 36px; line-height: 1.15; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; margin-bottom: 14px; }
-  .section-head p { font-size: 17px; color: var(--ink2); }
+  h2 { font-size: 36px; line-height: 1.15; font-weight: 600; color: var(--heading); letter-spacing: -0.015em; margin-bottom: 14px; }
+  .section-head p { color: var(--text); }
 
-  /* Features */
   .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 40px; }
   .feature { border-top: 1px solid var(--line); padding-top: 24px; }
-  .feature-icon { display: block; color: var(--ink3); margin-bottom: 18px; }
-  .feature h3 { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
-  .feature p { font-size: 15px; color: var(--ink2); }
+  .feature-icon { display: block; color: var(--muted); margin-bottom: 18px; }
+  .feature h3 { font-size: 18px; font-weight: 600; color: var(--heading); margin-bottom: 8px; }
+  .feature p { font-size: 15px; color: var(--text); }
 
-  /* How a fix runs */
   .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
   .flow-step { border-top: 1px solid var(--line); padding-top: 24px; }
   .flow-num { display: block; font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 12px; }
-  .flow-step h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-  .flow-step p { font-size: 15px; color: var(--ink2); }
-  .flow-note { margin-top: 40px; font-size: 15px; color: var(--ink3); max-width: 720px; }
+  .flow-step h3 { font-size: 17px; font-weight: 600; color: var(--heading); margin-bottom: 6px; }
+  .flow-step p { font-size: 15px; color: var(--text); }
+  .flow-note { margin-top: 40px; font-size: 15px; color: var(--muted); max-width: 720px; }
 
-  /* Safety */
   .notice {
-    max-width: 800px; background: var(--raise); border: 1px solid var(--line);
+    max-width: 800px; background: var(--surface); border: 1px solid var(--line);
     border-left: 2px solid var(--warn); border-radius: 12px; padding: 26px 30px;
   }
-  .notice p { font-size: 16px; color: var(--ink2); }
+  .notice p { font-size: 16px; color: var(--text); }
   .notice p + p { margin-top: 12px; }
-  .notice strong { color: var(--ink); font-weight: 600; }
+  .notice strong { color: var(--heading); font-weight: 600; }
 
-  /* Install */
   .steps { list-style: none; max-width: 760px; border-top: 1px solid var(--line); }
-  .steps li {
-    display: flex; gap: 20px; align-items: flex-start;
-    padding: 22px 0; border-bottom: 1px solid var(--line); color: var(--ink2);
-  }
+  .steps li { display: flex; gap: 20px; align-items: flex-start; padding: 22px 0; border-bottom: 1px solid var(--line); color: var(--text); }
   .step-num { flex: 0 0 22px; font-family: var(--mono); font-size: 14px; color: var(--accent); padding-top: 2px; }
-  .steps strong { color: var(--ink); font-weight: 600; }
-  code {
-    font-family: var(--mono); font-size: 14px; background: var(--side);
-    border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; color: var(--ink);
-  }
+  .steps strong { color: var(--heading); font-weight: 600; }
+  code { font-family: var(--mono); font-size: 14px; background: var(--card); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; color: var(--heading); }
 
-  /* Requirements */
   .req-list { list-style: none; max-width: 760px; border-top: 1px solid var(--line); }
-  .req-list li { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink2); }
+  .req-list li { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--text); }
 
-  /* Footer */
-  footer { border-top: 1px solid var(--line); padding: 40px 0; font-size: 14px; color: var(--ink3); }
+  footer { border-top: 1px solid var(--line); padding: 40px 0; font-size: 14px; color: var(--muted); }
   footer .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .contact { color: var(--accent); text-decoration: none; font-weight: 500; }
   .contact:hover { text-decoration: underline; }
@@ -204,24 +185,25 @@
   /* Responsive */
   @media (max-width: 1000px) {
     h1 { font-size: 46px; }
-    .window { grid-template-columns: 1fr; }
-    .window-side { display: none; }
+    .app-body { grid-template-columns: 1fr; }
+    .activity { display: none; }
     .features { grid-template-columns: repeat(2, 1fr); }
     .flow { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
   }
   @media (max-width: 600px) {
     .container { padding: 0 20px; }
-    .hero { padding: 56px 0 56px; }
+    .hero { padding: 56px 0; }
     h1 { font-size: 36px; }
     h2 { font-size: 28px; }
     section { padding: 72px 0; }
     .nav-links a:not(.btn) { display: none; }
-    .window { margin-top: 40px; min-height: 0; }
+    .app-head { flex-wrap: wrap; padding: 20px; }
+    .app-head .btn { margin-left: 0; }
+    .app-body { padding: 0 20px 16px; }
+    .app-foot { flex-wrap: wrap; padding: 16px 20px; }
+    .badge.opt { display: none; }
     .features { grid-template-columns: 1fr; }
     .flow { grid-template-columns: 1fr; }
-    .state, .log .t { display: none; }
-    .window-foot { flex-wrap: wrap; }
-    .meta { display: block; margin: 8px 0 0; }
   }
 </style>
 </head>
@@ -229,12 +211,7 @@
 
 <nav>
   <div class="container">
-    <a class="brand" href="#top">
-      <span class="mark" aria-hidden="true">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      </span>
-      AutoFix
-    </a>
+    <a class="brand" href="#top">AutoFix</a>
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#install">Install</a>
@@ -259,73 +236,55 @@
         <div class="dl-count" id="dl-count" aria-live="polite"></div>
       </div>
 
-      <div class="window" aria-hidden="true">
-        <aside class="window-side">
-          <p class="side-group">Check</p>
-          <div class="side-item active">Scan <b>5</b></div>
-          <div class="side-item">Select issues <b>4</b></div>
-          <p class="side-group">Repair</p>
-          <div class="side-item">Storage</div>
-          <div class="side-item">Network</div>
-          <div class="side-item">Updates</div>
-          <div class="side-item">Services</div>
-          <p class="side-group">History</p>
-          <div class="side-item">Activity</div>
-        </aside>
-        <div class="window-main">
-          <div class="window-head">
-            <div>
-              <div class="window-title">Scan results</div>
-              <div class="window-sub">Finished at 10:41</div>
+      <div class="app" aria-hidden="true">
+        <div class="app-titlebar"><i></i>AutoFix</div>
+        <div class="app-head">
+          <div class="ring"><span>8</span></div>
+          <div>
+            <div class="app-title">AutoFix</div>
+            <div class="app-status"><span class="dot"></span>8 items need attention <em>Last scan 00:28</em></div>
+          </div>
+          <span class="btn btn-s btn-ghost">Scan</span>
+        </div>
+        <div class="app-body">
+          <div>
+            <div class="section-tag">Storage</div>
+            <div class="item">
+              <span class="check"></span>
+              <span class="item-body"><span class="item-name">User temp files</span><span class="item-detail">15.6 MB</span></span>
+              <span class="badge">OK</span>
             </div>
-            <div class="window-actions">
-              <span class="btn btn-s btn-ghost">Rescan</span>
+            <div class="item">
+              <span class="check"></span>
+              <span class="item-body"><span class="item-name">Windows temp files</span><span class="item-detail">10.9 MB</span></span>
+              <span class="badge">OK</span>
             </div>
-          </div>
-          <div class="disk">
-            <span class="disk-label">C: drive</span>
-            <span class="disk-value">38.2 GB free of 238 GB</span>
-          </div>
-          <div class="bar"><span></span></div>
-          <ul class="rows">
-            <li class="row">
-              <span class="box on"></span>
-              <span><span class="row-name">Temporary files</span><span class="row-detail">2.4 GB can be cleared</span></span>
-              <span class="state warn">Needs attention</span>
-            </li>
-            <li class="row">
-              <span class="box on"></span>
-              <span><span class="row-name">Windows Update service</span><span class="row-detail">Stopped</span></span>
-              <span class="state warn">Needs attention</span>
-            </li>
-            <li class="row">
-              <span class="box on"></span>
-              <span><span class="row-name">DNS cache</span><span class="row-detail">Out of date</span></span>
-              <span class="state warn">Needs attention</span>
-            </li>
-            <li class="row">
-              <span class="box on"></span>
-              <span><span class="row-name">System files</span><span class="row-detail">1 damaged file found</span></span>
-              <span class="state warn">Needs attention</span>
-            </li>
-            <li class="row">
-              <span class="box"></span>
-              <span><span class="row-name">Network adapters</span><span class="row-detail">No issues</span></span>
-              <span class="state">OK</span>
-            </li>
-          </ul>
-          <div class="log">
-            <div><span class="t">10:41</span><span>Restore point created</span><span class="s">OK</span></div>
-            <div><span class="t">10:41</span><span>Clear temp files</span><span class="s">OK</span></div>
-            <div><span class="t">10:42</span><span>Restart Windows Update service</span><span class="s">OK</span></div>
-          </div>
-          <div class="window-foot">
-            <span class="foot-note"><strong>4 selected</strong> &middot; nothing runs until you confirm</span>
-            <div class="foot-actions">
-              <span class="btn btn-s btn-ghost">Select issues</span>
-              <span class="btn btn-s">Fix selected (4)</span>
+            <div class="item">
+              <span class="check on"></span>
+              <span class="item-body"><span class="item-name">Crash and error reports</span><span class="item-detail">143 KB</span></span>
+              <span class="badge warn">Needs attention</span>
+            </div>
+            <div class="item">
+              <span class="check"></span>
+              <span class="item-body"><span class="item-name">Icon and thumbnail cache</span><span class="item-detail">Rebuild if icons look blank or wrong</span></span>
+              <span class="badge opt">Optional</span>
+            </div>
+            <div class="item">
+              <span class="check"></span>
+              <span class="item-body"><span class="item-name">System drive free space</span><span class="item-detail">39.4 GB free (16%)</span></span>
+              <span class="badge">OK</span>
             </div>
           </div>
+          <aside class="activity">
+            <div class="title">Activity</div>
+            <div><span class="t">00:28:39</span> Scanning your PC...</div>
+            <div><span class="t">00:28:40</span> Scan complete.</div>
+          </aside>
+        </div>
+        <div class="app-foot">
+          <span class="btn btn-s btn-ghost">Select issues</span>
+          <span class="toggle"><span class="switch"></span>Fix problems automatically</span>
+          <span class="btn btn-s btn-fix">Fix selected</span>
         </div>
       </div>
     </div>
@@ -386,31 +345,11 @@
         <p>Nothing runs until you confirm it. This is what happens when you press Fix selected.</p>
       </div>
       <div class="flow">
-        <div class="flow-step">
-          <span class="flow-num">01</span>
-          <h3>Scan</h3>
-          <p>Checks your PC when the app opens or you press Scan.</p>
-        </div>
-        <div class="flow-step">
-          <span class="flow-num">02</span>
-          <h3>Select</h3>
-          <p>Tick items yourself, or press Select issues.</p>
-        </div>
-        <div class="flow-step">
-          <span class="flow-num">03</span>
-          <h3>Confirm</h3>
-          <p>Shows the list of fixes and waits for your OK.</p>
-        </div>
-        <div class="flow-step">
-          <span class="flow-num">04</span>
-          <h3>Restore point</h3>
-          <p>Tries to create one before anything changes.</p>
-        </div>
-        <div class="flow-step">
-          <span class="flow-num">05</span>
-          <h3>Fix</h3>
-          <p>Runs each fix, logs the result, and rescans.</p>
-        </div>
+        <div class="flow-step"><span class="flow-num">01</span><h3>Scan</h3><p>Checks your PC when the app opens or you press Scan.</p></div>
+        <div class="flow-step"><span class="flow-num">02</span><h3>Select</h3><p>Tick items yourself, or press Select issues.</p></div>
+        <div class="flow-step"><span class="flow-num">03</span><h3>Confirm</h3><p>Shows the list of fixes and waits for your OK.</p></div>
+        <div class="flow-step"><span class="flow-num">04</span><h3>Restore point</h3><p>Tries to create one before anything changes.</p></div>
+        <div class="flow-step"><span class="flow-num">05</span><h3>Fix</h3><p>Runs each fix, logs the result, and rescans.</p></div>
       </div>
       <p class="flow-note">You choose every fix. Items that clear print jobs or schedule a disk check are never ticked for you.</p>
     </div>
@@ -436,18 +375,9 @@
         <h2>Get started in three steps</h2>
       </div>
       <ol class="steps">
-        <li>
-          <span class="step-num">1</span>
-          <div>Download the .rar file using the button at the top of this page.</div>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <div>Open the file with <strong>7-Zip</strong> or <strong>WinRAR</strong> and extract it. Windows can't open .rar files by itself.</div>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <div>Open the extracted folder and double-click <code>Start AutoFix.bat</code>. Click <strong>Yes</strong> when Windows asks for administrator access.</div>
-        </li>
+        <li><span class="step-num">1</span><div>Download the .rar file using the button at the top of this page.</div></li>
+        <li><span class="step-num">2</span><div>Open the file with <strong>7-Zip</strong> or <strong>WinRAR</strong> and extract it. Windows can't open .rar files by itself.</div></li>
+        <li><span class="step-num">3</span><div>Open the extracted folder and double-click <code>Start AutoFix.bat</code>. Click <strong>Yes</strong> when Windows asks for administrator access.</div></li>
       </ol>
     </div>
   </section>
@@ -500,10 +430,8 @@
         if (n > 0) {
           countEl.innerHTML = '<strong>' + n.toLocaleString() + '</strong> downloads so far';
         }
-      }, function () { /* ignore read errors so the page keeps working */ });
-    } catch (e) {
-      /* If Firebase fails to load, the download links still work */
-    }
+      }, function () {});
+    } catch (e) {}
 
     var buttons = document.querySelectorAll('.dl-btn');
     buttons.forEach(function (btn) {
