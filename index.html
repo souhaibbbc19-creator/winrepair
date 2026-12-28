@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoFix - Windows 10 and 11 Repair Tool</title>
+<meta name="description" content="AutoFix scans a Windows 10/11 PC for common problems and fixes the ones you choose: storage, network, updates, services, and system files.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #08080f;
+    --surface: #0e0e17;
+    --border: #1c1c2b;
+    --text: #a1a1b5;
+    --heading: #f4f4f8;
+    --muted: #71718a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #111a33;
+    --warn-bg: #1a1407;
+    --warn-border: #f59e0b;
+    --radius: 10px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Navigation */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(8, 8, 15, 0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  nav .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--heading);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; align-items: center; gap: 28px; }
+  .nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .btn {
+    display: inline-block;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 13px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 1rem;
+    border: 2px solid #2563eb;
+    box-shadow: 0 10px 20px -10px rgba(37, 99, 235, 0.6);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 24px -10px rgba(37, 99, 235, 0.7);
+  }
+  .nav-links a.btn,
+  .nav-links a.btn:hover { color: #ffffff; }
+  .btn-small { padding: 8px 18px; font-size: 0.9rem; box-shadow: none; }
+
+  /* Hero */
+  .hero { padding: 72px 0 64px; }
+  .hero .container {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .eyebrow {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: #60a5fa;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    letter-spacing: 0.3px;
+  }
+  h1 {
+    font-size: 2.75rem;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.8px;
+    margin-bottom: 18px;
+  }
+  .lead { font-size: 1.1rem; color: var(--text); margin-bottom: 30px; }
+  .cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .meta { font-size: 0.9rem; color: var(--muted); }
+  .hero-shot { display: block; position: relative; }
+  .hero-shot::before {
+    content: "";
+    position: absolute;
+    inset: -8% -6%;
+    background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.22) 0%, transparent 65%);
+    filter: blur(30px);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hero-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    -webkit-mask-image: radial-gradient(ellipse 78% 74% at 50% 50%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 74% at 50% 50%, #000 62%, transparent 100%);
+  }
+  .caption { font-size: 0.85rem; color: var(--muted); margin-top: 12px; text-align: center; }
+
+  /* Sections */
+  section { padding: 64px 0; border-top: 1px solid var(--border); }
+  .section-head { margin-bottom: 36px; max-width: 640px; }
+  .section-label {
+    color: #60a5fa;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+  }
+  .section-head p { margin-top: 10px; }
+
+  /* Features */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+  }
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .feature h3 { color: var(--heading); font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+  .feature p { font-size: 0.95rem; }
+
+  /* Safety */
+  .notice {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+    border-radius: 8px;
+    padding: 22px 26px;
+    max-width: 820px;
+  }
+  .notice p { font-size: 0.97rem; color: var(--text); }
+  .notice p + p { margin-top: 10px; }
+
+  /* Install steps */
+  .steps { display: grid; gap: 16px; max-width: 820px; counter-reset: step; list-style: none; margin: 0; }
+  .steps li {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin: 0;
+  }
+  .step-num {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+  .steps li div { padding-top: 3px; }
+  code {
+    background: #15151f;
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    color: var(--heading);
+  }
+
+  /* Requirements */
+  .req-list {
+    list-style: none;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+    max-width: 820px;
+  }
+  .req-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+  .req-list li::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 8px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 36px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .contact { color: #60a5fa; text-decoration: none; font-weight: 500; }
+  .contact:hover { text-decoration: underline; }
+
+
+  .dl-count { margin-top: 14px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
+  .dl-count strong { color: var(--heading); font-weight: 600; }
+
+  /* Background art and motion */
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(96, 165, 250, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96, 165, 250, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 75%);
+    z-index: -2;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .blob-1 {
+    width: 380px; height: 380px;
+    background: #1e3a8a;
+    top: -120px; left: -100px;
+    animation: drift 14s ease-in-out infinite;
+  }
+  .blob-2 {
+    width: 320px; height: 320px;
+    background: #312e81;
+    bottom: -140px; right: -80px;
+    animation: drift 18s ease-in-out infinite reverse;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, 30px) scale(1.08); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero .eyebrow, .hero h1, .hero .lead, .hero .cta {
+    opacity: 0;
+    animation: fadeUp 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .hero h1 { animation-delay: 0.1s; }
+  .hero .lead { animation-delay: 0.2s; }
+  .hero .cta { animation-delay: 0.3s; }
+  .hero-shot-wrap {
+    opacity: 0;
+    animation: fadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+  }
+  .hero-shot { animation: float 7s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .hero-shot:hover { animation-play-state: paused; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .features .reveal:nth-child(2) { transition-delay: 0.08s; }
+  .features .reveal:nth-child(3) { transition-delay: 0.16s; }
+  .features .reveal:nth-child(4) { transition-delay: 0.24s; }
+  .features .reveal:nth-child(5) { transition-delay: 0.32s; }
+
+  .feature { transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease; }
+  .feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -18px rgba(30, 58, 138, 0.35);
+    border-color: #1e3a8a;
+  }
+  .feature:hover .feature-icon { transform: scale(1.08); background: #172554; }
+  .feature-icon { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease; }
+
+  .steps li { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease; }
+  .steps li:hover { transform: translateX(4px); border-color: #1e3a8a; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .cursor { display: none; }
+    .feature-icon svg *, .brand svg * { stroke-dashoffset: 0 !important; }
+    .reveal, .hero .eyebrow, .hero h1, .hero .lead, .hero .cta, .hero-shot-wrap {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+
+  /* Terminal preview */
+  .terminal {
+    margin-top: 32px;
+    background: #05050a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px -24px rgba(37, 99, 235, 0.45);
+    max-width: 520px;
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    background: #0e0e17;
+    border-bottom: 1px solid var(--border);
+  }
+  .terminal-bar span { width: 10px; height: 10px; border-radius: 50%; background: #2a2a3a; }
+  .terminal-bar span:nth-child(1) { background: #ef4444; }
+  .terminal-bar span:nth-child(2) { background: #f59e0b; }
+  .terminal-bar span:nth-child(3) { background: #22c55e; }
+  .terminal-body {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88rem;
+    color: #a5b4fc;
+    padding: 16px 18px;
+    min-height: 190px;
+    white-space: pre-wrap;
+  }
+  .terminal-hero { max-width: none; width: 100%; margin-top: 0; }
+  .terminal-hero .terminal-body { min-height: 340px; font-size: 0.95rem; padding: 20px 22px; }
+  .terminal-bar em { margin-left: auto; font-style: normal; font-size: 0.78rem; color: var(--muted); }
+  .terminal-body .ok { color: #4ade80; }
+  .terminal-body .prompt { color: #60a5fa; }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1em;
+    background: #60a5fa;
+    vertical-align: text-bottom;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .type-cursor {
+    display: inline-block;
+    width: 0.09em;
+    height: 0.95em;
+    margin-left: 0.08em;
+    background: #60a5fa;
+    vertical-align: -0.1em;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  .type-cursor.idle { animation: blink 1s steps(1) infinite; }
+  .pending { color: transparent !important; }
+  .type-cursor { visibility: hidden; }
+  .type-cursor.live { visibility: visible; }
+  .typed, .pending {
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    letter-spacing: 0;
+  }
+  .hero h1.typed, .hero h1.pending { font-size: 2.1rem; letter-spacing: -0.3px; }
+  .lead.typed, .lead.pending { font-size: 1rem; }
+  .section-label.typed::before { content: "> "; color: transparent; }
+  .section-label.typed.live::before { color: #60a5fa; }
+  .eyebrow.typed::before { content: "$ "; color: transparent; }
+  .eyebrow.typed.live::before { color: #60a5fa; }
+
+  /* Auto-Heal flow */
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    position: relative;
+  }
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 18px;
+    text-align: center;
+    transition: border-color 0.5s ease, box-shadow 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .flow-num {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 1px solid #1e3a8a;
+    color: #60a5fa;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+  .flow-step h3 { color: var(--heading); font-size: 0.98rem; font-weight: 600; margin-bottom: 6px; }
+  .flow-step p { font-size: 0.85rem; color: var(--muted); }
+  .flow-step.active {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1px #2563eb, 0 18px 36px -20px rgba(37, 99, 235, 0.7);
+    transform: translateY(-4px);
+  }
+  .flow-step.active .flow-num { background: #2563eb; color: #ffffff; }
+  .flow-note { margin-top: 22px; font-size: 0.92rem; color: var(--muted); max-width: 720px; }
+
+
+  /* Logo draws itself on load */
+  .brand svg * {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: drawIcon 2.2s cubic-bezier(0.37, 0, 0.2, 1) 0.2s forwards;
+  }
+
+  /* Feature card animations */
+  .feature { position: relative; overflow: hidden; }
+  .feature::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+    transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .feature:hover::before { left: 100%; }
+  .feature-icon svg * {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .feature.visible .feature-icon svg * {
+    animation: drawIcon 2.6s cubic-bezier(0.37, 0, 0.2, 1) 0.4s forwards;
+  }
+  .feature.visible:nth-child(2) .feature-icon svg * { animation-delay: 0.9s; }
+  .feature.visible:nth-child(3) .feature-icon svg * { animation-delay: 1.4s; }
+  .feature.visible:nth-child(4) .feature-icon svg * { animation-delay: 1.9s; }
+  .feature.visible:nth-child(5) .feature-icon svg * { animation-delay: 2.4s; }
+  @keyframes drawIcon {
+    to { stroke-dashoffset: 0; }
+  }
+  .feature:hover .feature-icon { animation: iconBob 1.6s ease-in-out infinite; }
+  @keyframes iconBob {
+    0%, 100% { transform: translateY(0) scale(1.08); }
+    50% { transform: translateY(-3px) scale(1.08); }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero .container { grid-template-columns: 1fr; gap: 40px; }
+    h1 { font-size: 2.3rem; }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .flow { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .nav-links a:not(.btn) { display: none; }
+    .hero { padding: 48px 0; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.6rem; }
+    .features { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .terminal-body { font-size: 0.8rem; min-height: 170px; }
+    section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="brand" href="#top">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/></svg>
+      AutoFix
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#requirements">Requirements</a>
+      <a class="btn btn-small dl-btn" href="https://github.com/souhaibbbc19-creator/winrepair/releases/download/autofix-v1.0/AutoFix.zip">Download</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+  <div class="blob blob-1" aria-hidden="true"></div>
+  <div class="blob blob-2" aria-hidden="true"></div>
+    <div class="container">
+      <div>
+        <span class="eyebrow pending">Version 1.0 &middot; Windows 10 and 11</span>
+        <h1 class="pending">Fix common Windows problems from one dashboard</h1>
+        <p class="lead pending">AutoFix scans your PC for common problems and fixes the ones you choose, using the built-in Windows tools you already have.</p>
+        <div class="cta">
+          <a class="btn dl-btn" href="https://github.com/souhaibbbc19-creator/winrepair/releases/download/autofix-v1.0/AutoFix.zip">Download v1.0 (ZIP, under 1 MB)</a>
+          <span class="meta">Needs administrator access</span>
+        </div>
+        <div class="dl-count" id="dl-count" aria-live="polite"></div>
+      </div>
+      <div class="hero-shot-wrap">
+        <div class="terminal terminal-hero" aria-hidden="true">
+          <div class="terminal-bar"><span></span><span></span><span></span><em>AutoFix</em></div>
+          <div class="terminal-body" id="terminal-body"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="section-label pending">Features</div>
+        <h2 class="pending">Everything in one place</h2>
+        <p>Scan your PC, choose what to fix, and review what happened, all in one window.</p>
+      </div>
+      <div class="features">
+        <div class="feature reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/></svg>
+          </div>
+          <h3>Repair tools</h3>
+          <p>Clean up storage, reset network settings, repair Windows Update, restart services, and run DISM and SFC system file repair.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3>Full scan</h3>
+          <p>Checks storage, network, updates and security, services, apps, and system health, and marks what needs attention.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Safe fixes</h3>
+          <p>Lists what will run and asks you to confirm first. AutoFix tries to create a restore point before it starts.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect pathLength="1" x="3" y="4" width="18" height="16" rx="2"/><path pathLength="1" d="M3 10h18"/></svg>
+          </div>
+          <h3>Select issues</h3>
+          <p>One click ticks everything that needs attention. Fixes that clear print jobs or schedule a disk check are never ticked for you.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3>Activity log</h3>
+          <p>Each scan and fix appears in the Activity panel as it happens, marked OK or FAIL.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="section-label pending">How it works</div>
+        <h2 class="pending">How a fix runs</h2>
+        <p>Nothing runs until you confirm it. This is what happens when you press Fix selected.</p>
+      </div>
+      <div class="flow reveal">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <h3>Scan</h3>
+          <p>Checks your PC when the app opens or you press Scan.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <h3>Select</h3>
+          <p>Tick items yourself, or press Select issues.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <h3>Confirm</h3>
+          <p>Shows the list of fixes and waits for your OK.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <h3>Restore point</h3>
+          <p>Tries to create one before anything changes.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <h3>Fix</h3>
+          <p>Runs each fix, logs the result, and rescans.</p>
+        </div>
+      </div>
+      <p class="flow-note">You choose every fix. Items that clear print jobs or schedule a disk check are never ticked for you.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="section-label pending">Before you run it</div>
+        <h2 class="pending">Safety first</h2>
+      </div>
+      <div class="notice reveal">
+        <p>AutoFix makes system-level changes. Back up important files before running fixes. It tries to create a restore point first, but Windows can skip it, for example when System Restore is turned off.</p>
+        <p>Windows may warn that the publisher could not be verified. This is normal for independent tools. Click <strong>Run</strong> (or <strong>More info</strong>, then <strong>Run anyway</strong>) only if you downloaded the file from this page.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="section-label pending">Install</div>
+        <h2 class="pending">Get started in three steps</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>Download the .zip file using the button at the top of this page.</div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>Right-click the file and choose <strong>Extract All</strong>.</div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>Open the extracted folder and double-click <code>Start AutoFix.bat</code>. Click <strong>Yes</strong> when Windows asks for administrator access.</div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="requirements">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="section-label pending">Requirements</div>
+        <h2 class="pending">What you need</h2>
+      </div>
+      <ul class="req-list reveal">
+        <li>Windows 10 or Windows 11</li>
+        <li>Administrator rights (most repairs require elevation)</li>
+        <li>Windows PowerShell 5.1, which is included with Windows 10 and 11</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 AutoFix. All rights reserved.</p>
+    <p>Questions, bug reports, or feedback? <a class="contact" href="https://github.com/souhaibbbc19-creator/winrepair/issues" target="_blank" rel="noopener">Open an issue on GitHub</a></p>
+  </div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "98b35bacc4434a44b1114d100968aae8"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  (function () {
+    var firebaseConfig = {
+      apiKey: "AIzaSyBlcV_-Pk_uAlNbRfP3hZuq3B99kR7dYRk",
+      authDomain: "winrepair-1f290.firebaseapp.com",
+      projectId: "winrepair-1f290",
+      storageBucket: "winrepair-1f290.firebasestorage.app",
+      messagingSenderId: "446093023225",
+      appId: "1:446093023225:web:1e33c3b51a613cb9590f28"
+    };
+
+    var countEl = document.getElementById('dl-count');
+    var ref;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      var db = firebase.firestore();
+      ref = db.collection('stats').doc('downloads');
+
+      // Live count
+      ref.onSnapshot(function (doc) {
+        var n = doc.exists && doc.data().count ? doc.data().count : 0;
+        if (n > 0) {
+          countEl.innerHTML = '<strong>' + n.toLocaleString() + '</strong> downloads so far';
+        }
+      }, function () { /* ignore read errors so the page keeps working */ });
+    } catch (e) {
+      /* If Firebase fails to load, the download links still work */
+    }
+
+    // Count each click, then start the download
+    var buttons = document.querySelectorAll('.dl-btn');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function (event) {
+        if (!ref) return; // let the link work normally
+        event.preventDefault();
+        var url = btn.href;
+        var done = false;
+        function go() { if (!done) { done = true; window.location.href = url; } }
+        // Save the click, then start the download (fallback after 1.2s)
+        ref.set({ count: firebase.firestore.FieldValue.increment(1) }, { merge: true })
+          .then(go, go);
+        setTimeout(go, 1200);
+      });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Terminal typing preview (illustrative output)
+    var lines = [
+      { text: 'C:\\> AutoFix: fixing selected items', cls: 'prompt' },
+      { text: 'Restore point created', cls: 'ok' },
+      { text: '[1/3] Clear user temp files ... ', cls: '', after: 'done', afterCls: 'ok' },
+      { text: '[2/3] Restart Windows Update service ... ', cls: '', after: 'done', afterCls: 'ok' },
+      { text: '[3/3] Flush DNS cache ... ', cls: '', after: 'done', afterCls: 'ok' },
+      { text: 'Done. List refreshed. ', cls: 'ok' }
+    ];
+    var body = document.getElementById('terminal-body');
+
+    function render(upTo, partial) {
+      var html = '';
+      for (var i = 0; i < upTo; i++) {
+        var l = lines[i];
+        html += '<div>' + (l.cls ? '<span class="' + l.cls + '">' : '') + escapeHtml(l.text) + (l.cls ? '</span>' : '') +
+          (l.after ? '<span class="' + l.afterCls + '">' + l.after + '</span>' : '') + '</div>';
+      }
+      if (partial !== undefined) {
+        html += '<div>' + partial + '<span class="cursor"></span></div>';
+      } else {
+        html += '<div><span class="cursor"></span></div>';
+      }
+      body.innerHTML = html;
+    }
+    function escapeHtml(t) {
+      return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    if (body) {
+      if (reduce) {
+        render(lines.length);
+      } else {
+        var li = 0, ci = 0, shown = [];
+        var timer;
+        function step() {
+          if (li >= lines.length) {
+            timer = setTimeout(function () { li = 0; ci = 0; shown = []; step(); }, 3500);
+            return;
+          }
+          var full = lines[li].text;
+          if (ci <= full.length) {
+            render(li, full.slice(0, ci));
+            ci++;
+            timer = setTimeout(step, 22);
+          } else {
+            li++; ci = 0;
+            timer = setTimeout(step, 380);
+          }
+        }
+        // Start only when the terminal is on screen
+        var started = false;
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting && !started) { started = true; step(); }
+        }, { threshold: 0.2 });
+        io.observe(body);
+      }
+    }
+
+    // Auto-Heal flow: highlight each step in turn
+    var steps = document.querySelectorAll('.flow-step');
+    if (steps.length && !reduce) {
+      var idx = -1;
+      var flowTimer = null;
+      function highlight() {
+        steps.forEach(function (el) { el.classList.remove('active'); });
+        idx = (idx + 1) % steps.length;
+        steps[idx].classList.add('active');
+      }
+      var flowIo = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          if (!flowTimer) { highlight(); flowTimer = setInterval(highlight, 1300); }
+        } else if (flowTimer) {
+          clearInterval(flowTimer); flowTimer = null;
+        }
+      }, { threshold: 0.4 });
+      flowIo.observe(document.querySelector('.flow'));
+    } else if (steps.length) {
+      steps.forEach(function (el) { el.classList.add('active'); });
+    }
+  })();
+</script>
+<script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      document.querySelectorAll('.pending').forEach(function (el) { el.classList.remove('pending'); });
+      return;
+    }
+
+    // Types text one character at a time with a blinking cursor
+    function typeOut(el, speed, onDone) {
+      if (!el || el.dataset.typed) { if (onDone) onDone(); return; }
+      el.dataset.typed = '1';
+      el.classList.remove('pending');
+      var text = el.textContent;
+      el.setAttribute('aria-label', text);
+
+      // Full text is always in the layout, so nothing shifts while typing.
+      // Characters that haven't been typed yet are transparent.
+      el.textContent = '';
+      var shown = document.createElement('span');
+      var cursor = document.createElement('span');
+      var rest = document.createElement('span');
+      cursor.className = 'type-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      rest.textContent = text;
+      rest.style.color = 'transparent';
+      rest.setAttribute('aria-hidden', 'true');
+      el.appendChild(shown);
+      el.appendChild(cursor);
+      el.appendChild(rest);
+      el.classList.add('typed');
+
+      var i = 0;
+      function next() {
+        el.classList.add('live');
+        cursor.classList.add('live');
+        if (i <= text.length) {
+          shown.textContent = text.slice(0, i);
+          rest.textContent = text.slice(i);
+          var ch = text.charAt(i - 1);
+          i++;
+          // Slight pause after punctuation, like a real terminal
+          var wait = /[.,:;!?]/.test(ch) ? speed * 8 : speed;
+          setTimeout(next, wait);
+        } else {
+          rest.remove();
+          cursor.classList.add('idle');
+          if (onDone) setTimeout(onDone, 250);
+        }
+      }
+      setTimeout(next, 150);
+    }
+
+    // Hero: label, then headline, then intro, one after another
+    var heroH1 = document.querySelector('.hero h1');
+    var heroLead = document.querySelector('.hero .lead');
+    var eyebrow = document.querySelector('.hero .eyebrow');
+    typeOut(eyebrow, 28, function () {
+      typeOut(heroH1, 46, function () {
+        typeOut(heroLead, 16);
+      });
+    });
+
+    // Sections: each section's label, then its heading, in page order
+    var heads = document.querySelectorAll('section .section-head');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            io.unobserve(entry.target);
+            var label = entry.target.querySelector('.section-label');
+            var title = entry.target.querySelector('h2');
+            typeOut(label, 22, function () {
+              typeOut(title, 36);
+            });
+          }
+        });
+      }, { threshold: 0.6 });
+      heads.forEach(function (el) { io.observe(el); });
+    } else {
+      document.querySelectorAll('.pending').forEach(function (el) { el.classList.remove('pending'); });
+    }
+  })();
+</script>
+</body>
+</html>
