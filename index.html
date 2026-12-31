@@ -6,6 +6,12 @@
 <title>AutoFix - Windows 10 and 11 Repair Tool</title>
 <meta name="description" content="AutoFix scans a Windows 10/11 PC for common problems and fixes the ones you choose: storage, network, updates, services, and system files.">
 <style>
+ .page-fx svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.page-fx g { will-change: transform; }
+.page-fx .l1 { transform: translate3d(0, calc(var(--s, 0) * -0.2px), 0); }
+.page-fx .l2 { transform: translate3d(0, calc(var(--s, 0) * 0.3px), 0) rotate(calc(var(--s, 0) * 0.01deg)); transform-origin: 300px 900px; }
+.page-fx .l3 { transform: translate3d(0, calc(var(--s, 0) * -0.45px), 0); }
+@media (prefers-reduced-motion: reduce) { .page-fx g { transform: none !important; } }
  /* Scroll-linked background */
 .page-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .page-fx .blob {
