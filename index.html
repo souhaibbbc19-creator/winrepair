@@ -1,613 +1,177 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoFix - Windows 10 and 11 Repair Tool</title>
-<meta name="description" content="AutoFix scans a Windows 10/11 PC for common problems and fixes the ones you choose: storage, network, updates, services, and system files.">
-<style>
- .page-fx { background: #0f1430 url("bg-option-c-dark-grid.svg") center / cover no-repeat; }
- .page-fx svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.page-fx g { will-change: transform; }
-.page-fx .l1 { transform: translate3d(0, calc(var(--s, 0) * -0.2px), 0); }
-.page-fx .l2 { transform: translate3d(0, calc(var(--s, 0) * 0.3px), 0) rotate(calc(var(--s, 0) * 0.01deg)); transform-origin: 300px 900px; }
-.page-fx .l3 { transform: translate3d(0, calc(var(--s, 0) * -0.45px), 0); }
-@media (prefers-reduced-motion: reduce) { .page-fx g { transform: none !important; } }
- /* Scroll-linked background */
-.page-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.page-fx .blob {
-  position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.45;
-  will-change: transform;
-}
-.page-fx .p1 { width: 420px; height: 420px; background: #c4b5fd; left: -120px; top: 10%;
-  transform: translate3d(0, calc(var(--s, 0) * -0.25px), 0) rotate(calc(var(--s, 0) * 0.04deg)); }
-.page-fx .p2 { width: 360px; height: 360px; background: #67e8f9; right: -100px; top: 45%;
-  transform: translate3d(0, calc(var(--s, 0) * 0.35px), 0) rotate(calc(var(--s, 0) * -0.03deg)); }
-.page-fx .p3 { width: 280px; height: 280px; background: #fdba74; left: 40%; top: 80%;
-  transform: translate3d(0, calc(var(--s, 0) * -0.5px), 0) scale(calc(1 + var(--s, 0) * 0.00006)); }
-/* Let the background show through the plain sections */
-.strip { background: transparent; }
-body, section { background: transparent; }
-body { background: #ffffff; }
-@media (prefers-reduced-motion: reduce) {
-  .page-fx .blob { transform: none !important; }
-}
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --ink: #0f172a;
-    --ink2: #334155;
-    --ink3: #64748b;
-    --paper: #ffffff;
-    --line: #e2e8f0;
-    --soft: #f8fafc;
-    --accent: #5b4bd6;
-    --accent-hover: #4a3bc2;
-    --dark: #0b1020;
-    --dark-card: #141a2e;
-    --dark-line: rgba(255, 255, 255, 0.08);
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
-    --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
-  }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: var(--sans);
-    background: var(--paper);
-    color: var(--ink2);
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
-
-  /* Nav */
-  nav { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  nav .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-  .brand { font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
-  .nav-links { display: flex; align-items: center; gap: 28px; }
-  .nav-links a { color: var(--ink2); text-decoration: none; font-size: 15px; }
-  .nav-links a:not(.btn):hover { color: var(--ink); }
-  .nav-links a.btn, .nav-links a.btn:hover { color: #fff; }
-
-  /* Buttons */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 46px; padding: 0 22px; border-radius: 999px;
-    background: var(--accent); border: 1px solid var(--accent); color: #fff;
-    font: 600 15px/1 var(--sans); text-decoration: none; white-space: nowrap;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn-lg { height: 52px; padding: 0 28px; }
-  .btn-s { height: 36px; padding: 0 16px; font-size: 14px; }
-  .btn-ghost { background: rgba(255, 255, 255, 0.7); border-color: rgba(15, 23, 42, 0.12); color: var(--ink); }
-  .btn-ghost:hover { background: #fff; border-color: rgba(15, 23, 42, 0.25); }
-
-  /* Hero */
-  .hero {
-    position: relative; overflow: hidden; isolation: isolate;
-    background:
-      radial-gradient(60% 55% at 8% 12%, #c4b5fd 0%, transparent 70%),
-      radial-gradient(50% 50% at 92% 8%, #fdba74 0%, transparent 70%),
-      radial-gradient(55% 60% at 62% 92%, #67e8f9 0%, transparent 70%),
-      radial-gradient(45% 50% at 18% 96%, #f9a8d4 0%, transparent 70%),
-      linear-gradient(180deg, #e9e3ff 0%, #f5f3ff 100%);
-    padding: 104px 0 112px;
-  }
-  .hero-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .hero-fx svg { display: block; width: 100%; height: 100%; }
-  .hero .container { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
-  .eyebrow {
-    display: inline-block; font-size: 14px; font-weight: 500; color: var(--ink);
-    background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(15, 23, 42, 0.08);
-    padding: 6px 14px; border-radius: 999px; margin-bottom: 24px;
-  }
-  h1 { font-size: 60px; line-height: 1.04; font-weight: 700; color: var(--ink); letter-spacing: -0.03em; margin-bottom: 24px; }
-  .grad {
-    background: linear-gradient(90deg, #5b4bd6 0%, #2563eb 45%, #0891b2 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .lead { font-size: 19px; color: var(--ink2); max-width: 500px; margin-bottom: 32px; }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .meta { font-size: 14px; color: var(--ink3); margin-top: 16px; }
-  .dl-count { margin-top: 6px; font-size: 14px; color: var(--ink3); min-height: 1.4em; }
-  .dl-count strong { color: var(--ink); font-weight: 600; }
-
-  /* App window */
-  .app {
-    background: var(--dark); border-radius: 16px; overflow: hidden;
-    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08), 0 40px 80px -30px rgba(15, 23, 42, 0.45);
-    font-family: var(--sans); color: #cbd5e1;
-  }
-  .app-titlebar {
-    height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
-    background: #080c18; border-bottom: 1px solid var(--dark-line);
-    font-family: var(--mono); font-size: 12px; color: #64748b;
-  }
-  .app-titlebar i { width: 10px; height: 10px; border-radius: 3px; background: #818cf8; display: inline-block; }
-  .app-head { display: flex; align-items: center; gap: 18px; padding: 22px 24px; }
-  .ring {
-    width: 60px; height: 60px; border-radius: 50%; flex: 0 0 60px;
-    background:
-      radial-gradient(circle, var(--dark-card) 58%, transparent 60%),
-      conic-gradient(from 200deg, #818cf8, #22d3ee 70%, rgba(255,255,255,0.08) 70%);
-    display: grid; place-items: center; font-size: 22px; font-weight: 600; color: #f8fafc;
-  }
-  .app-title { font-size: 21px; font-weight: 600; color: #f8fafc; }
-  .app-status { font-size: 14px; color: #cbd5e1; margin-top: 4px; display: flex; gap: 8px; align-items: center; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
-  .app-status em { font-style: normal; color: #64748b; margin-left: 6px; font-size: 13px; }
-  .app-head .btn { margin-left: auto; }
-  .app-body { display: grid; grid-template-columns: 1fr 200px; gap: 14px; padding: 0 22px 18px; }
-  .section-tag { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-bottom: 10px; }
-  .item {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--dark-card); border: 1px solid var(--dark-line); border-radius: 10px;
-    padding: 12px 14px; margin-bottom: 8px;
-  }
-  .check { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.22); flex: 0 0 18px; }
-  .check.on { background: #6366f1; border-color: #6366f1; }
-  .item-body { flex: 1; min-width: 0; }
-  .item-name { display: block; font-size: 15px; color: #f8fafc; }
-  .item-detail { display: block; font-size: 13px; color: #64748b; }
-  .badge { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: var(--ok); white-space: nowrap; }
-  .badge.opt { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; }
-  .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
-  .activity {
-    background: #0f1426; border: 1px solid var(--dark-line); border-radius: 10px;
-    padding: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: #cbd5e1; align-self: start;
-  }
-  .activity .title { font-family: var(--sans); font-size: 14px; color: #f8fafc; margin-bottom: 8px; }
-  .activity .t { color: #64748b; }
-  .app-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px 22px; border-top: 1px solid var(--dark-line);
-  }
-  .app-foot .btn { border-radius: 9px; }
-  .btn-fix { background: linear-gradient(90deg, #a5b4fc, #67e8f9); border-color: transparent; color: #0b1020; font-weight: 600; }
-  .btn-fix:hover { background: linear-gradient(90deg, #a5b4fc, #67e8f9); color: #0b1020; filter: brightness(1.05); }
-  .app .btn-ghost { background: transparent; color: #f8fafc; border-color: var(--dark-line); border-radius: 9px; }
-  .app .btn-ghost:hover { background: var(--dark-card); }
-  .toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #cbd5e1; }
-  .switch { width: 36px; height: 20px; border-radius: 10px; background: #6366f1; position: relative; }
-  .switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
-
-  /* Strip under the hero */
-  .strip { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--paper); border-bottom: 1px solid var(--line); }
-  .strip div { padding: 26px 22px; border-right: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--ink); }
-  .strip div:last-child { border-right: 0; }
-  .strip span { display: block; font-size: 13px; font-weight: 400; color: var(--ink3); margin-top: 4px; }
-
-  /* Sections */
-  section { padding: 112px 0; }
-  .section-head { max-width: 640px; margin-bottom: 56px; }
-  .section-label {
-    display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent);
-    background: #ede9fe; padding: 5px 12px; border-radius: 999px; margin-bottom: 16px;
-  }
-  h2 { font-size: 48px; line-height: 1.06; font-weight: 700; color: var(--ink); letter-spacing: -0.03em; margin-bottom: 16px; }
-  .section-head p { font-size: 18px; color: var(--ink2); }
-
-  /* Features: a dark panel of rows, matching the app's list */
-  .features-panel {
-    background: var(--dark); color: #cbd5e1;
-    border-radius: 28px; padding: 64px 56px;
-    margin: 0 32px;
-  }
-  .features-panel .section-label { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; }
-  .features-panel h2 { color: #f8fafc; }
-  .features-panel .section-head p { color: #94a3b8; }
-  .feature-rows { list-style: none; border-top: 1px solid var(--dark-line); }
-  .feature-row {
-    display: grid; grid-template-columns: 56px 1fr 1.4fr auto; gap: 28px; align-items: start;
-    padding: 26px 0; border-bottom: 1px solid var(--dark-line);
-  }
-  .feature-row .idx { font-family: var(--mono); font-size: 13px; color: #64748b; padding-top: 4px; }
-  .feature-row h3 { font-size: 22px; font-weight: 600; color: #f8fafc; letter-spacing: -0.01em; }
-  .feature-row p { font-size: 15px; color: #94a3b8; }
-  .tag {
-    font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-    background: rgba(94, 224, 160, 0.12); color: var(--ok);
-  }
-  .tag.blue { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; }
-  .tag.amber { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
-  .tag.grey { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
-
-  /* How a fix runs: gradient timeline */
-  .flow { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
-  .flow::before {
-    content: ""; position: absolute; top: 15px; left: 8%; right: 8%; height: 2px;
-    background: linear-gradient(90deg, #a78bfa, #60a5fa, #22d3ee);
-  }
-  .flow-step { position: relative; padding-top: 52px; }
-  .flow-num {
-    position: absolute; top: 0; left: 0; display: grid; place-items: center;
-    width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff;
-    font-size: 13px; font-weight: 600; box-shadow: 0 0 0 6px #fff;
-  }
-  .flow-step h3 { font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-  .flow-step p { font-size: 15px; color: var(--ink2); }
-  .flow-note { margin-top: 40px; font-size: 16px; color: var(--ink3); max-width: 640px; }
-
-  /* Safety */
-  .notice {
-    background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
-    border: 1px solid #fde68a; border-radius: 24px; padding: 36px 40px; max-width: 880px;
-  }
-  .notice p { font-size: 17px; color: var(--ink2); }
-  .notice p + p { margin-top: 14px; }
-  .notice strong { color: var(--ink); font-weight: 600; }
-
-  /* Install */
-  .steps { list-style: none; max-width: 880px; border-top: 1px solid var(--line); }
-  .steps li {
-    display: flex; gap: 28px; align-items: flex-start; padding: 28px 0;
-    border-bottom: 1px solid var(--line); color: var(--ink2); font-size: 17px;
-  }
-  .step-num {
-    flex: 0 0 56px; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em;
-    background: linear-gradient(90deg, #5b4bd6, #0891b2);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .steps strong { color: var(--ink); font-weight: 600; }
-  code { font-family: var(--mono); font-size: 15px; background: var(--soft); border: 1px solid var(--line); padding: 2px 8px; border-radius: 6px; color: var(--ink); }
-
-  /* Requirements */
-  .req-list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 980px; }
-  .req-list li {
-    padding: 28px; border-radius: 20px; background: var(--soft); border: 1px solid var(--line);
-    font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.4;
-  }
-  .req-list li:first-child { background: linear-gradient(135deg, #ede9fe, #e0f2fe); border-color: transparent; }
-
-  /* Closing band */
-  .closing {
-    margin: 0 32px; border-radius: 28px; padding: 64px 56px;
-    background:
-      radial-gradient(40% 80% at 0% 50%, #c4b5fd 0%, transparent 70%),
-      radial-gradient(40% 80% at 100% 50%, #67e8f9 0%, transparent 70%),
-      linear-gradient(135deg, #e9e3ff, #f0f9ff);
-    display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
-  }
-  .closing h2 { margin-bottom: 0; font-size: 40px; }
-
-  footer { padding: 40px 0; font-size: 14px; color: var(--ink3); }
-  footer .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .contact { color: var(--accent); text-decoration: none; font-weight: 600; }
-  .contact:hover { text-decoration: underline; }
-
-  /* Responsive */
-  @media (max-width: 1000px) {
-    .hero { padding: 80px 0 88px; }
-    .hero .container { grid-template-columns: 1fr; gap: 48px; }
-    h1 { font-size: 52px; }
-    .app-body { grid-template-columns: 1fr; }
-    .activity { display: none; }
-    .feature-row { grid-template-columns: 44px 1fr; }
-    .feature-row p, .feature-row .tag { grid-column: 2; }
-    .feature-row .tag { justify-self: start; }
-    .flow { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
-    .flow::before { display: none; }
-    .strip { grid-template-columns: repeat(3, 1fr); }
-    .strip div:nth-child(3) { border-right: 0; }
-    .strip div:nth-child(n + 4) { border-top: 1px solid var(--line); }
-    h2 { font-size: 40px; }
-    .req-list { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 600px) {
-    .container { padding: 0 20px; }
-    .hero { padding: 56px 0 64px; }
-    h1 { font-size: 40px; }
-    h2 { font-size: 32px; }
-    section { padding: 72px 0; }
-    .nav-links a:not(.btn) { display: none; }
-    .app-head { flex-wrap: wrap; padding: 18px; }
-    .app-head .btn { margin-left: 0; }
-    .app-body { padding: 0 18px 14px; }
-    .app-foot { flex-wrap: wrap; padding: 14px 18px; }
-    .badge.opt { display: none; }
-    .features-panel { margin: 0 20px; padding: 40px 24px; border-radius: 20px; }
-    .feature-row { grid-template-columns: 1fr; gap: 10px; }
-    .feature-row .idx, .feature-row p, .feature-row .tag { grid-column: auto; }
-    .flow { grid-template-columns: 1fr; }
-    .strip { grid-template-columns: 1fr; }
-    .strip div { border-right: 0; border-top: 1px solid var(--line); }
-    .closing { margin: 0 20px; padding: 40px 28px; }
-    .steps li { gap: 16px; }
-    .step-num { flex-basis: 40px; font-size: 34px; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="description" content="AutoFix is a Windows maintenance utility for reviewing temporary files, storage space, and disk health from one clear dashboard.">
+  <title>AutoFix — Clean. Optimize. Repair.</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
- <script>
-  window.addEventListener('scroll', function () {
-    document.documentElement.style.setProperty('--s', window.scrollY);
-  }, { passive: true });
-</script>
 <body>
-<div class="page-fx" aria-hidden="true">
-  <svg viewBox="0 0 1440 2400" preserveAspectRatio="xMidYMid slice">
-    <g class="l1" fill="none" stroke="#5b4bd6" stroke-opacity="0.22" stroke-width="2">
-      <circle cx="1180" cy="520" r="260"/>
-      <circle cx="1180" cy="520" r="200" stroke-dasharray="4 12"/>
-      <circle cx="1180" cy="520" r="140"/>
-      <path d="M0 1500 Q360 1380 720 1500 T1440 1500"/>
-      <path d="M0 1560 Q360 1440 720 1560 T1440 1560" stroke-opacity="0.12"/>
-    </g>
-    <g class="l2" fill="none" stroke="#0891b2" stroke-opacity="0.25" stroke-width="2">
-      <rect x="140" y="640" width="360" height="520" rx="22"/>
-      <line x1="170" y1="700" x2="470" y2="700"/>
-      <line x1="170" y1="760" x2="470" y2="760"/>
-      <line x1="170" y1="820" x2="470" y2="820"/>
-      <line x1="170" y1="880" x2="400" y2="880"/>
-      <line x1="170" y1="940" x2="440" y2="940"/>
-    </g>
-    <g class="l3" fill="#5b4bd6" fill-opacity="0.18">
-      <path d="M1000 1500 L1100 1540 L1100 1640 Q1100 1710 1000 1750 Q900 1710 900 1640 L900 1540 Z"/>
-      <path d="M965 1625 L990 1650 L1040 1600" fill="none" stroke="#5b4bd6" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/>
-      <g fill="#5b4bd6" fill-opacity="0.25">
-        <circle cx="200" cy="1900" r="3"/><circle cx="240" cy="1900" r="3"/><circle cx="280" cy="1900" r="3"/><circle cx="320" cy="1900" r="3"/>
-        <circle cx="200" cy="1940" r="3"/><circle cx="240" cy="1940" r="3"/><circle cx="280" cy="1940" r="3"/><circle cx="320" cy="1940" r="3"/>
-        <circle cx="200" cy="1980" r="3"/><circle cx="240" cy="1980" r="3"/><circle cx="280" cy="1980" r="3"/><circle cx="320" cy="1980" r="3"/>
-      </g>
-    </g>
-  </svg>
-</div>
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="AutoFix home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 44" fill="none"><path d="M20 2.8 35.3 8v11.5c0 10.2-6.2 17.5-15.3 21.2C10.9 37 4.7 29.7 4.7 19.5V8L20 2.8Z" stroke="currentColor" stroke-width="3"/><path d="m22.4 9.8-9 13h6.1l-1.8 11.4 9-14h-6.2l1.9-10.4Z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-name">Auto<span>Fix</span></span>
+      </a>
 
-<main id="top">
-  <header class="hero">
-    <div class="hero-fx" aria-hidden="true">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="50"/>
-          </filter>
-        </defs>
-        <circle cx="200" cy="260" r="180" fill="#c4b5fd" opacity="0.6" filter="url(#soft)">
-          <animateTransform attributeName="transform" type="translate" values="0 0;60 -40;0 0" dur="18s" repeatCount="indefinite"/>
-        </circle>
-        <circle cx="1300" cy="700" r="150" fill="#67e8f9" opacity="0.55" filter="url(#soft)">
-          <animateTransform attributeName="transform" type="translate" values="0 0;-50 30;0 0" dur="22s" repeatCount="indefinite"/>
-        </circle>
-        <circle cx="1000" cy="60" r="110" fill="#fdba74" opacity="0.5" filter="url(#soft)">
-          <animateTransform attributeName="transform" type="translate" values="0 0;-40 50;0 0" dur="16s" repeatCount="indefinite"/>
-        </circle>
-        <circle cx="1180" cy="450" r="320" fill="none" stroke="#5b4bd6" stroke-opacity="0.28" stroke-dasharray="6 10">
-          <animateTransform attributeName="transform" type="rotate" from="0 1180 450" to="360 1180 450" dur="60s" repeatCount="indefinite"/>
-        </circle>
-      </svg>
-    </div>
-    <div class="container">
-      <div>
-        <span class="eyebrow">Version 1.1 &middot; Windows 10 and 11</span>
-        <h1>Fix common Windows <span class="grad">problems</span> from one dashboard</h1>
-        <p class="lead">AutoFix scans your PC for common problems and fixes the ones you choose, using the built-in Windows tools you already have.</p>
-        <div class="cta">
-          <a class="btn btn-lg dl-btn" href="https://github.com/souhaibbbc19-creator/winrepair/releases/download/autofix-v1.1/AutoFix-Qt.rar">Download v1.1 (RAR, 27.3 MB)</a>
-          <a class="btn btn-lg btn-ghost" href="#install">Install steps</a>
-        </div>
-        <p class="meta">Needs administrator access</p>
-        <div class="dl-count" id="dl-count" aria-live="polite"></div>
-      </div>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span>
+      </button>
 
-      <div class="app" aria-hidden="true">
-        <div class="app-titlebar"><i></i>AutoFix</div>
-        <div class="app-head">
-          <div class="ring"><span>8</span></div>
-          <div>
-            <div class="app-title">AutoFix</div>
-            <div class="app-status"><span class="dot"></span>8 items need attention <em>Last scan 00:28</em></div>
-          </div>
-          <span class="btn btn-s btn-ghost">Scan</span>
-        </div>
-        <div class="app-body">
-          <div>
-            <div class="section-tag">Storage</div>
-            <div class="item">
-              <span class="check"></span>
-              <span class="item-body"><span class="item-name">User temp files</span><span class="item-detail">15.6 MB</span></span>
-              <span class="badge">OK</span>
-            </div>
-            <div class="item">
-              <span class="check"></span>
-              <span class="item-body"><span class="item-name">Windows temp files</span><span class="item-detail">10.9 MB</span></span>
-              <span class="badge">OK</span>
-            </div>
-            <div class="item">
-              <span class="check on"></span>
-              <span class="item-body"><span class="item-name">Crash and error reports</span><span class="item-detail">143 KB</span></span>
-              <span class="badge warn">Needs attention</span>
-            </div>
-            <div class="item">
-              <span class="check"></span>
-              <span class="item-body"><span class="item-name">Icon and thumbnail cache</span><span class="item-detail">Rebuild if icons look blank or wrong</span></span>
-              <span class="badge opt">Optional</span>
-            </div>
-          </div>
-          <aside class="activity">
-            <div class="title">Activity</div>
-            <div><span class="t">00:28:39</span> Scanning your PC...</div>
-            <div><span class="t">00:28:40</span> Scan complete.</div>
-          </aside>
-        </div>
-        <div class="app-foot">
-          <span class="btn btn-s btn-ghost">Select issues</span>
-          <span class="toggle"><span class="switch"></span>Fix problems automatically</span>
-          <span class="btn btn-s btn-fix">Fix selected</span>
-        </div>
-      </div>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a class="button button-small button-primary header-cta download-link" href="#download">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.5h7v6H2zm9 0h7v6h-7zM2 10.5h7v6H2zm9 0h7v6h-7z" fill="currentColor"/></svg>
+        <span>Download</span>
+      </a>
     </div>
   </header>
 
-  <div class="strip">
-    <div>Storage<span>Temp files, cache, disk space</span></div>
-    <div>Network<span>Reset adapters and DNS</span></div>
-    <div>Updates<span>Repair Windows Update</span></div>
-    <div>Services<span>Restart stuck services</span></div>
-    <div>System files<span>DISM and SFC repair</span></div>
-    <div>Health<span>Disk and security checks</span></div>
-  </div>
+  <main>
+    <section class="hero section" id="overview">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> WINDOWS MAINTENANCE, MADE CLEAR</div>
+          <h1>Keep your PC<br><span>clean and in control.</span></h1>
+          <p class="hero-lead">A practical Windows utility for checking common cleanup targets, reviewing storage, and keeping an eye on disk health.</p>
+          <div class="hero-actions">
+            <a class="button button-primary download-link" href="#download">
+              <span>Get AutoFix</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-quiet" href="#screenshots">Explore the interface</a>
+          </div>
+          <div class="hero-meta">
+            <span><i class="meta-dot"></i> Windows desktop app</span>
+            <span class="meta-separator"></span>
+            <span>One focused dashboard</span>
+          </div>
+        </div>
 
-  <section id="features" style="padding-bottom: 0">
-    <div class="features-panel">
-      <div class="section-head">
-        <span class="section-label">Features</span>
-        <h2>Everything in one place</h2>
-        <p>Scan your PC, choose what to fix, and review what happened, all in one window.</p>
+        <div class="hero-visual">
+          <div class="visual-caption"><span class="live-dot"></span> THE AUTOFIX DASHBOARD</div>
+          <div class="app-window">
+            <img src="assets/autofix-dashboard.webp" alt="AutoFix desktop dashboard showing storage checks, activity log, and repair controls" width="1366" height="728">
+          </div>
+          <div class="visual-footnote"><span>01</span> A look inside AutoFix <span class="footnote-rule"></span></div>
+        </div>
       </div>
-      <ul class="feature-rows">
-        <li class="feature-row">
-          <span class="idx">01</span>
-          <h3>Repair tools</h3>
-          <p>Clean up storage, reset network settings, repair Windows Update, restart services, and run DISM and SFC system file repair.</p>
-          <span class="tag">Repair</span>
-        </li>
-        <li class="feature-row">
-          <span class="idx">02</span>
-          <h3>Full scan</h3>
-          <p>Checks storage, network, updates and security, services, apps, and system health, and marks what needs attention.</p>
-          <span class="tag blue">Scan</span>
-        </li>
-        <li class="feature-row">
-          <span class="idx">03</span>
-          <h3>Safe fixes</h3>
-          <p>Lists what will run and asks you to confirm first. AutoFix tries to create a restore point before it starts.</p>
-          <span class="tag amber">Safety</span>
-        </li>
-        <li class="feature-row">
-          <span class="idx">04</span>
-          <h3>Select issues</h3>
-          <p>One click ticks everything that needs attention. Fixes that clear print jobs or schedule a disk check are never ticked for you.</p>
-          <span class="tag grey">Control</span>
-        </li>
-        <li class="feature-row">
-          <span class="idx">05</span>
-          <h3>Activity log</h3>
-          <p>Each scan and fix appears in the Activity panel as it happens, marked OK or FAIL.</p>
-          <span class="tag grey">Log</span>
-        </li>
-      </ul>
+      <div class="hero-bottom-rule" aria-hidden="true"></div>
+    </section>
+
+    <section class="proof-strip" aria-label="AutoFix capabilities">
+      <div class="container proof-grid">
+        <div class="proof-item"><span class="proof-index">01</span><div><strong>Review cleanup targets</strong><small>Temporary files and caches</small></div></div>
+        <div class="proof-item"><span class="proof-index">02</span><div><strong>Check storage</strong><small>See available drive space</small></div></div>
+        <div class="proof-item"><span class="proof-index">03</span><div><strong>View disk health</strong><small>Keep an eye on drive status</small></div></div>
+      </div>
+    </section>
+
+    <section class="features section" id="features">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> WHAT YOU CAN CHECK</div>
+            <h2>Everything important.<br><span>In one place.</span></h2>
+          </div>
+          <p>AutoFix brings a handful of useful Windows maintenance checks into one straightforward interface—so you can see what needs attention before taking action.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-number">01 / STORAGE</span><span class="feature-icon icon-files" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7.5h14v12H5zM8 4.5h8v3H8zM9 11v5m6-5v5"/></svg></span></div>
+            <h3>Temporary files</h3>
+            <p>Review user and Windows temporary files, along with other cleanup categories.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-number">02 / CLEANUP</span><span class="feature-icon icon-cache" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5h14v13H5zM8 9h8M8 12h5M8 15h7"/></svg></span></div>
+            <h3>Cache and reports</h3>
+            <p>See items such as Delivery Optimization cache, crash reports, and thumbnail cache.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-number">03 / DISK</span><span class="feature-icon icon-disk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.5h16v10H4zM7 8.5v-3h10v3M8 14h8m-8 2.5h4"/></svg></span></div>
+            <h3>Drive space</h3>
+            <p>Check available system drive space and get a quick view of storage status.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-number">04 / HEALTH</span><span class="feature-icon icon-health" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 12h4l2-4 3.2 8 2.2-4h5.6"/><path d="M12 21s-8.5-4.8-8.5-11.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2.8C20.5 16.2 12 21 12 21Z"/></svg></span></div>
+            <h3>Disk health</h3>
+            <p>View the disk health status reported by your system from the same dashboard.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase section" id="screenshots">
+      <div class="container showcase-grid">
+        <div class="showcase-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> DESIGNED TO STAY OUT OF THE WAY</div>
+          <h2>A clear view<br>of your <span>system.</span></h2>
+          <p>No complicated control room. AutoFix keeps its checks, statuses, activity, and repair actions together in a single desktop window.</p>
+          <a class="text-link" href="#download">Explore AutoFix <span aria-hidden="true">↗</span></a>
+          <div class="showcase-details">
+            <div><strong>01</strong><span>Scan and review</span></div>
+            <div><strong>02</strong><span>Select what to fix</span></div>
+            <div><strong>03</strong><span>Track activity</span></div>
+          </div>
+        </div>
+        <figure class="screenshot-card">
+          <img src="assets/autofix-dashboard.webp" alt="AutoFix dashboard application window, cropped to exclude the Windows taskbar" loading="lazy" width="1366" height="728">
+          <figcaption><span>AutoFix / Dashboard</span><span>Desktop interface</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="download-section section" id="download">
+      <div class="container download-panel">
+        <div class="download-symbol" aria-hidden="true"><svg viewBox="0 0 40 44" fill="none"><path d="M20 2.8 35.3 8v11.5c0 10.2-6.2 17.5-15.3 21.2C10.9 37 4.7 29.7 4.7 19.5V8L20 2.8Z" stroke="currentColor" stroke-width="2.6"/><path d="m22.4 9.8-9 13h6.1l-1.8 11.4 9-14h-6.2l1.9-10.4Z" fill="currentColor"/></svg></div>
+        <div class="download-copy">
+          <div class="eyebrow">READY WHEN YOU ARE</div>
+          <h2>Meet your new<br><span>Windows toolkit.</span></h2>
+          <p>Get AutoFix and keep your everyday maintenance checks close at hand.</p>
+        </div>
+        <div class="download-action">
+          <a class="button button-primary download-link" href="#download"><span>Download AutoFix</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <p class="download-note" id="download-note">The download link will be available here once the release is published.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq section" id="faq">
+      <div class="container faq-grid">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> GOOD TO KNOW</div><h2>Questions,<br><span>answered.</span></h2><p class="faq-intro">A few details about what the current AutoFix interface shows.</p></div>
+        <div class="faq-list">
+          <details><summary>What does AutoFix scan? <span>+</span></summary><p>The current dashboard lists user and Windows temporary files, crash and error reports, Delivery Optimization cache, icon and thumbnail cache, system drive free space, and disk health.</p></details>
+          <details><summary>Can I choose what to fix? <span>+</span></summary><p>The interface includes a “Select issues” control, checkboxes beside the listed categories, and a “Fix selected” action.</p></details>
+          <details><summary>Does AutoFix show scan activity? <span>+</span></summary><p>Yes. The dashboard includes an Activity panel and displays the last scan time.</p></details>
+          <details><summary>Which Windows versions are supported? <span>+</span></summary><p>Add the tested Windows versions here before publishing. The supported-version list has not yet been provided.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-wrap">
+      <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 44" fill="none"><path d="M20 2.8 35.3 8v11.5c0 10.2-6.2 17.5-15.3 21.2C10.9 37 4.7 29.7 4.7 19.5V8L20 2.8Z" stroke="currentColor" stroke-width="3"/><path d="m22.4 9.8-9 13h6.1l-1.8 11.4 9-14h-6.2l1.9-10.4Z" fill="currentColor"/></svg></span><span class="brand-name">Auto<span>Fix</span></span></a>
+      <p>Clean. Optimize. Repair.</p>
+      <span class="copyright">© <span id="year">2026</span> AutoFix</span>
     </div>
-  </section>
-
-  <section id="how-it-works" style="padding-top: 112px">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-label">How it works</span>
-        <h2>How a fix runs</h2>
-        <p>Nothing runs until you confirm it. This is what happens when you press Fix selected.</p>
-      </div>
-      <div class="flow">
-        <div class="flow-step"><span class="flow-num">1</span><h3>Scan</h3><p>Checks your PC when the app opens or you press Scan.</p></div>
-        <div class="flow-step"><span class="flow-num">2</span><h3>Select</h3><p>Tick items yourself, or press Select issues.</p></div>
-        <div class="flow-step"><span class="flow-num">3</span><h3>Confirm</h3><p>Shows the list of fixes and waits for your OK.</p></div>
-        <div class="flow-step"><span class="flow-num">4</span><h3>Restore point</h3><p>Tries to create one before anything changes.</p></div>
-        <div class="flow-step"><span class="flow-num">5</span><h3>Fix</h3><p>Runs each fix, logs the result, and rescans.</p></div>
-      </div>
-      <p class="flow-note">You choose every fix. Items that clear print jobs or schedule a disk check are never ticked for you.</p>
-    </div>
-  </section>
-
-  <section style="padding-top: 0">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-label">Before you run it</span>
-        <h2>Safety first</h2>
-      </div>
-      <div class="notice">
-        <p>AutoFix makes system-level changes. Back up important files before running fixes. It tries to create a restore point first, but Windows can skip it, for example when System Restore is turned off.</p>
-        <p>Windows may warn that the publisher could not be verified. This is normal for independent tools. Click <strong>Run</strong> (or <strong>More info</strong>, then <strong>Run anyway</strong>) only if you downloaded the file from this page.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="install" style="padding-top: 0">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-label">Install</span>
-        <h2>Get started in three steps</h2>
-      </div>
-      <ol class="steps">
-        <li><span class="step-num">1</span><div>Download the .rar file using the button at the top of this page.</div></li>
-        <li><span class="step-num">2</span><div>Open the file with <strong>7-Zip</strong> or <strong>WinRAR</strong> and extract it. Windows can't open .rar files by itself.</div></li>
-        <li><span class="step-num">3</span><div>Open the extracted folder and double-click <code>AutoFixAuto.exe</code>. Click <strong>Yes</strong> when Windows asks for administrator access.</div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="requirements" style="padding-top: 0">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-label">Requirements</span>
-        <h2>What you need</h2>
-      </div>
-      <ul class="req-list">
-        <li>Windows 10 or Windows 11</li>
-        <li>Administrator rights (most repairs require elevation)</li>
-        <li>Windows PowerShell 5.1, which is included with Windows 10 and 11</li>
-      </ul>
-    </div>
-  </section>
-
-  <div class="container" style="padding-bottom: 96px">
-    <div class="closing">
-      <h2>Fix what needs attention</h2>
-      <a class="btn btn-lg dl-btn" href="https://github.com/souhaibbbc19-creator/winrepair/releases/download/autofix-v1.1/AutoFix-Qt.rar">Download v1.1 (RAR, 27.3 MB)</a>
-    </div>
-  </div>
-</main>
-
-<footer>
-  <div class="container">
-    <p>&copy; 2026 AutoFix. All rights reserved.</p>
-    <p>Questions, bug reports, or feedback? <a class="contact" href="https://github.com/souhaibbbc19-creator/winrepair/issues" target="_blank" rel="noopener">Open an issue on GitHub</a></p>
-  </div>
-</footer>
-
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "98b35bacc4434a44b1114d100968aae8"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-  (function () {
-    var firebaseConfig = {
-      apiKey: "AIzaSyBlcV_-Pk_uAlNbRfP3hZuq3B99kR7dYRk",
-      authDomain: "winrepair-1f290.firebaseapp.com",
-      projectId: "winrepair-1f290",
-      storageBucket: "winrepair-1f290.firebasestorage.app",
-      messagingSenderId: "446093023225",
-      appId: "1:446093023225:web:1e33c3b51a613cb9590f28"
-    };
-
-    var countEl = document.getElementById('dl-count');
-    var ref;
-    try {
-      firebase.initializeApp(firebaseConfig);
-      var db = firebase.firestore();
-      ref = db.collection('stats').doc('downloads');
-      ref.onSnapshot(function (doc) {
-        var n = doc.exists && doc.data().count ? doc.data().count : 0;
-        if (n > 0) {
-          countEl.innerHTML = '<strong>' + n.toLocaleString() + '</strong> downloads so far';
-        }
-      }, function () {});
-    } catch (e) {}
-
-    var buttons = document.querySelectorAll('.dl-btn');
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function (event) {
-        if (!ref) return;
-        event.preventDefault();
-        var url = btn.href;
-        var done = false;
-        function go() { if (!done) { done = true; window.location.href = url; } }
-        ref.set({ count: firebase.firestore.FieldValue.increment(1) }, { merge: true })
-          .then(go, go);
-        setTimeout(go, 1200);
-      });
-    });
-  })();
-</script>
+  </footer>
+  <div class="toast" id="download-toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
