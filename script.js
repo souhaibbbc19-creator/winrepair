@@ -90,7 +90,7 @@
   });
 
   if (downloadNote && downloadUrl) {
-    downloadNote.textContent = "Your AutoFix download will open in a new tab.";
+    downloadNote.textContent = "Your AutoFix download will open in Your AutoFix download will open in a new tab.";
   }
 
 })();
