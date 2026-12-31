@@ -6,6 +6,25 @@
 <title>AutoFix - Windows 10 and 11 Repair Tool</title>
 <meta name="description" content="AutoFix scans a Windows 10/11 PC for common problems and fixes the ones you choose: storage, network, updates, services, and system files.">
 <style>
+ /* Scroll-linked background */
+.page-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.page-fx .blob {
+  position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.45;
+  will-change: transform;
+}
+.page-fx .p1 { width: 420px; height: 420px; background: #c4b5fd; left: -120px; top: 10%;
+  transform: translate3d(0, calc(var(--s, 0) * -0.25px), 0) rotate(calc(var(--s, 0) * 0.04deg)); }
+.page-fx .p2 { width: 360px; height: 360px; background: #67e8f9; right: -100px; top: 45%;
+  transform: translate3d(0, calc(var(--s, 0) * 0.35px), 0) rotate(calc(var(--s, 0) * -0.03deg)); }
+.page-fx .p3 { width: 280px; height: 280px; background: #fdba74; left: 40%; top: 80%;
+  transform: translate3d(0, calc(var(--s, 0) * -0.5px), 0) scale(calc(1 + var(--s, 0) * 0.00006)); }
+/* Let the background show through the plain sections */
+.strip { background: transparent; }
+body, section { background: transparent; }
+body { background: #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  .page-fx .blob { transform: none !important; }
+}
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --ink: #0f172a;
@@ -295,8 +314,13 @@
   }
 </style>
 </head>
+ <script>
+  window.addEventListener('scroll', function () {
+    document.documentElement.style.setProperty('--s', window.scrollY);
+  }, { passive: true });
+</script>
 <body>
-
+<div class="page-fx" aria-hidden="true"><span class="blob p1"></span><span class="blob p2"></span><span class="blob p3"></span></div>
 <nav>
   <div class="container">
     <a class="brand" href="#top">AutoFix</a>
