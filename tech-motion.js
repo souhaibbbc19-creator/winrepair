@@ -1,15 +1,16 @@
 (() => {
   "use strict";
 
-  const box = document.querySelector(".tech-motion");
-  if (!box) return;
+  const canvas = document.createElement("canvas");
+  canvas.className = "bg-grid";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.prepend(canvas);
 
-  const canvas = box.querySelector("canvas");
   const ctx = canvas.getContext("2d");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const SPACING = 28;
-  const RADIUS = 150;
+  const SPACING = 30;
+  const RADIUS = 170;
   const pointer = { x: 0, y: 0, active: false };
   let width = 0;
   let height = 0;
@@ -17,10 +18,9 @@
   let time = 0;
 
   function resize() {
-    const rect = box.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    width = rect.width;
-    height = rect.height;
+    width = window.innerWidth;
+    height = window.innerHeight;
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -33,21 +33,20 @@
     }
   }
 
-  box.addEventListener("pointermove", (event) => {
-    const rect = box.getBoundingClientRect();
-    pointer.x = event.clientX - rect.left;
-    pointer.y = event.clientY - rect.top;
+  window.addEventListener("pointermove", (event) => {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
     pointer.active = true;
   });
 
-  box.addEventListener("pointerleave", () => {
+  document.documentElement.addEventListener("pointerleave", () => {
     pointer.active = false;
   });
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
 
-    // Without a cursor (phones, or when the mouse leaves), a soft light drifts on its own.
+    // Without a cursor (phones, or when the mouse leaves the window), a soft light drifts on its own.
     const target = pointer.active
       ? pointer
       : {
@@ -56,7 +55,7 @@
         };
 
     const glow = ctx.createRadialGradient(target.x, target.y, 0, target.x, target.y, RADIUS * 1.8);
-    glow.addColorStop(0, "rgba(255, 48, 72, 0.22)");
+    glow.addColorStop(0, "rgba(255, 48, 72, 0.18)");
     glow.addColorStop(1, "rgba(255, 48, 72, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
@@ -74,12 +73,12 @@
       const y = dot.y + (dist > 0 ? (dy / dist) * push : 0);
 
       const size = 1 + near * 2.4 + wave * 0.25;
-      const alpha = 0.16 + near * 0.8 + (wave + 1) * 0.03;
+      const alpha = 0.14 + near * 0.8 + (wave + 1) * 0.03;
 
       ctx.beginPath();
       ctx.fillStyle = near > 0.05
         ? `rgba(255, 48, 72, ${alpha})`
-        : `rgba(164, 165, 173, ${alpha * 0.55})`;
+        : `rgba(164, 165, 173, ${alpha * 0.5})`;
       ctx.arc(x, y, Math.max(0.5, size), 0, Math.PI * 2);
       ctx.fill();
     }
