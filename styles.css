@@ -131,7 +131,7 @@ h1 { font-size: clamp(43px, 4.7vw, 62px); line-height: 1.08; font-weight: 800; m
 }
 
 /* Full-screen chapter scene */
-.scene { position: relative; background: #0b0c10; }
+.scene { position: relative; }
 .scene-track { height: 400vh; }
 .scene-stage { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; }
 .scene-bg { position: absolute; inset: 0; z-index: 0; }
