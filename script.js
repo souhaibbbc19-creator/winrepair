@@ -49,65 +49,51 @@
     });
   }
 
-  // Whole-story scene (GSAP + ScrollTrigger). Desktop with motion allowed only.
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const story = document.querySelector(".story");
+  // Full-screen chapter scene: the chapter and its background change with scroll.
+  const scene = document.querySelector(".scene");
+  if (scene) {
+    const track = scene.querySelector(".scene-track");
+    const chapters = [...scene.querySelectorAll(".scene-chapter")];
+    const bgs = [...scene.querySelectorAll(".bg")];
+    const labels = [...scene.querySelectorAll(".scene-nav span")];
+    const simpleLayout = window.matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)");
+    let currentStep = -1;
+    let ticking = false;
 
-  if (story && window.gsap && window.ScrollTrigger && !reduceMotion && window.innerWidth > 760) {
-    gsap.registerPlugin(ScrollTrigger);
+    const setStep = (index) => {
+      if (index === currentStep) return;
+      currentStep = index;
+      chapters.forEach((chapter, i) => chapter.classList.toggle("is-active", i === index));
+      bgs.forEach((bg, i) => bg.classList.toggle("is-active", i === index));
+      labels.forEach((label, i) => label.classList.toggle("is-on", i === index));
+    };
 
-    const track = story.querySelector(".story-track");
-    const sticky = story.querySelector(".story-sticky");
-    const copy = story.querySelector(".story-copy");
-    const visual = story.querySelector(".story-visual");
-    const img = story.querySelector(".story-frame img");
-    const chapters = gsap.utils.toArray(".chapter", story);
-    const dots = gsap.utils.toArray(".story-progress span", story);
-    const n = chapters.length;
+    const updateScene = () => {
+      if (simpleLayout.matches) return;
+      const range = track.offsetHeight - window.innerHeight;
+      const progress = range > 0
+        ? Math.min(1, Math.max(0, -track.getBoundingClientRect().top / range))
+        : 0;
+      setStep(Math.min(chapters.length - 1, Math.floor(progress * chapters.length)));
+    };
 
-    // Screenshot position for each chapter (x, y, zoom).
-    const pans = [
-      { x: -6, y: 0, s: 1.12 },
-      { x: 0, y: -3, s: 1.06 },
-      { x: 5, y: 2, s: 1.1 },
-      { x: 0, y: 0, s: 1.02 }
-    ];
+    const requestUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        updateScene();
+        ticking = false;
+      });
+    };
 
-    // Starting state.
-    gsap.set(chapters, { autoAlpha: 0, y: 60 });
-    gsap.set(chapters[0], { autoAlpha: 1, y: 0 });
-    gsap.set(img, { xPercent: pans[0].x, yPercent: pans[0].y, scale: pans[0].s });
-    gsap.set(dots, { backgroundColor: "rgba(255,255,255,0.14)" });
-    gsap.set(dots[0], { backgroundColor: "#ED1730" });
-
-    const tl = gsap.timeline({
-      defaults: { ease: "power2.inOut" },
-      scrollTrigger: {
-        trigger: track,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 1
-      }
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    simpleLayout.addEventListener?.("change", () => {
+      currentStep = -1;
+      updateScene();
     });
-
-    // The whole stage drifts as one unit.
-    tl.fromTo(copy, { y: 30 }, { y: -30, duration: n, ease: "none" }, 0);
-    tl.fromTo(visual, { y: -30 }, { y: 30, duration: n, ease: "none" }, 0);
-    tl.fromTo(story, { backgroundPosition: "0% 0%" }, { backgroundPosition: "100% 100%", duration: n, ease: "none" }, 0);
-
-    // Each chapter hands off to the next, and the screenshot pans with it.
-    for (let i = 1; i < n; i++) {
-      const start = i - 0.6;
-      tl.to(chapters[i - 1], { autoAlpha: 0, y: -60, duration: 0.6 }, start);
-      tl.fromTo(chapters[i], { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.6 }, start);
-      tl.to(img, {
-        xPercent: pans[i].x,
-        yPercent: pans[i].y,
-        scale: pans[i].s,
-        duration: 0.9
-      }, start);
-      tl.to(dots[i], { backgroundColor: "#ED1730", duration: 0.3 }, start);
-    }
+    setStep(0);
+    updateScene();
   }
 
   // Native dialog keeps the full-size dashboard preview keyboard accessible.
