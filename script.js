@@ -49,6 +49,43 @@
     });
   }
 
+  // Scroll story: the chapter and screenshot follow scroll position.
+  const story = document.querySelector(".story");
+  if (story) {
+    const track = story.querySelector(".story-track");
+    const chapters = [...story.querySelectorAll(".chapter")];
+    const dots = [...story.querySelectorAll(".story-progress span")];
+    let currentStep = -1;
+    let ticking = false;
+
+    const updateStory = () => {
+      const rect = track.getBoundingClientRect();
+      const range = track.offsetHeight - window.innerHeight;
+      const progress = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0;
+      story.style.setProperty("--p", progress.toFixed(4));
+
+      const step = Math.min(chapters.length - 1, Math.floor(progress * chapters.length));
+      if (step !== currentStep) {
+        currentStep = step;
+        chapters.forEach((chapter, index) => chapter.classList.toggle("is-active", index === step));
+        dots.forEach((dot, index) => dot.classList.toggle("is-on", index <= step));
+        story.dataset.step = String(step);
+      }
+      ticking = false;
+    };
+
+    const requestUpdate = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateStory);
+      }
+    };
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    updateStory();
+  }
+
   // Native dialog keeps the full-size dashboard preview keyboard accessible.
   const screenshotDialog = document.getElementById("screenshot-dialog");
   const previewButtons = [
@@ -90,7 +127,7 @@
   });
 
   if (downloadNote && downloadUrl) {
-    downloadNote.textContent = "Your AutoFix download will open in Your AutoFix download will open in a new tab.";
+    downloadNote.textContent = "Download the AutoFix package (.rar, 27 MB).";
   }
 
 })();
