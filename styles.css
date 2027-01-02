@@ -137,12 +137,10 @@ h1 { font-size: clamp(43px, 4.7vw, 62px); line-height: 1.08; font-weight: 800; m
 .scene-bg { position: absolute; inset: 0; z-index: 0; }
 .bg { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; overflow: hidden; }
 .bg.is-active { opacity: 1; }
-.bg::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 60px 60px; animation: grid-drift 30s linear infinite; }
-@keyframes grid-drift { to { background-position: 60px 60px; } }
-.bg-1 { background: radial-gradient(ellipse at 30% 40%, rgba(237,23,48,.22), transparent 55%), #0b0c10; }
-.bg-2 { background: linear-gradient(180deg, #0b0c10, #1a0608 70%, #0b0c10); }
-.bg-3 { background: radial-gradient(circle at 50% 50%, rgba(255,48,72,.14), transparent 60%), #0b0c10; }
-.bg-4 { background: radial-gradient(circle at 50% 50%, rgba(97,199,154,.16), transparent 55%), #0b0c10; }
+.bg-1 { background: radial-gradient(ellipse at 30% 40%, rgba(237,23,48,.14), transparent 55%); }
+.bg-2 { background: radial-gradient(ellipse at 50% 100%, rgba(237,23,48,.10), transparent 60%); }
+.bg-3 { background: radial-gradient(circle at 50% 50%, rgba(255,48,72,.08), transparent 60%); }
+.bg-4 { background: radial-gradient(circle at 50% 50%, rgba(97,199,154,.08), transparent 55%); }
 .glow { position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(circle, rgba(237,23,48,.35), transparent 65%); animation: pulse 4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(.85); opacity: .6; } 50% { transform: scale(1.1); opacity: 1; } }
 .scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #ff3048, transparent); box-shadow: 0 0 24px #ff3048; animation: scan 3.2s linear infinite; }
@@ -201,7 +199,7 @@ h1 { font-size: clamp(43px, 4.7vw, 62px); line-height: 1.08; font-weight: 800; m
 .faq-list details p { color: var(--muted); font-size: 12px; line-height: 1.8; max-width: 640px; margin: -4px 26px 21px 2px; }
 
 /* Footer */
-.site-footer { border-top: 1px solid var(--line); background: #090a0d; }
+.site-footer { border-top: 1px solid var(--line); background: transparent; }
 .footer-wrap { min-height: 90px; display: flex; align-items: center; gap: 24px; }
 .footer-brand .brand-mark { width: 24px; height: 27px; }
 .footer-brand .brand-name { font-size: 18px; }
