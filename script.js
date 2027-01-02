@@ -49,41 +49,57 @@
     });
   }
 
-  // Scroll story: the chapter and screenshot follow scroll position.
+  // Scroll story (GSAP + ScrollTrigger). Desktop with motion allowed only.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const story = document.querySelector(".story");
-  if (story) {
+  if (story && window.gsap && window.ScrollTrigger && !reduceMotion && window.innerWidth > 760) {
+    gsap.registerPlugin(ScrollTrigger);
+
     const track = story.querySelector(".story-track");
-    const chapters = [...story.querySelectorAll(".chapter")];
-    const dots = [...story.querySelectorAll(".story-progress span")];
+    const chapters = gsap.utils.toArray(".chapter", story);
+    const dots = gsap.utils.toArray(".story-progress span", story);
+    const image = story.querySelector(".story-frame img");
     let currentStep = -1;
-    let ticking = false;
 
-    const updateStory = () => {
-      const rect = track.getBoundingClientRect();
-      const range = track.offsetHeight - window.innerHeight;
-      const progress = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0;
-      story.style.setProperty("--p", progress.toFixed(4));
+    const showChapter = (index) => {
+      if (index === currentStep) return;
+      currentStep = index;
 
-      const step = Math.min(chapters.length - 1, Math.floor(progress * chapters.length));
-      if (step !== currentStep) {
-        currentStep = step;
-        chapters.forEach((chapter, index) => chapter.classList.toggle("is-active", index === step));
-        dots.forEach((dot, index) => dot.classList.toggle("is-on", index <= step));
-        story.dataset.step = String(step);
-      }
-      ticking = false;
+      chapters.forEach((chapter, i) => chapter.classList.toggle("is-active", i === index));
+      dots.forEach((dot, i) => dot.classList.toggle("is-on", i <= index));
+      story.dataset.step = String(index);
+
+      gsap.fromTo(
+        chapters[index].querySelectorAll(".chapter-num, h2, p, .button"),
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" }
+      );
     };
 
-    const requestUpdate = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateStory);
+    ScrollTrigger.create({
+      trigger: track,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: true,
+      onUpdate: (self) => {
+        const index = Math.min(chapters.length - 1, Math.floor(self.progress * chapters.length));
+        showChapter(index);
       }
-    };
+    });
 
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-    updateStory();
+    // Screenshot drifts and settles as you scroll through the story.
+    gsap.fromTo(
+      image,
+      { scale: 1.15, yPercent: -4 },
+      {
+        scale: 1,
+        yPercent: 4,
+        ease: "none",
+        scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: true }
+      }
+    );
+
+    showChapter(0);
   }
 
   // Native dialog keeps the full-size dashboard preview keyboard accessible.
