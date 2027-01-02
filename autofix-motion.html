@@ -40,22 +40,7 @@
     overflow: hidden;
   }
 
-  /* Glows are drawn larger than the frame, so they fade out before any edge */
-  .scene::before,
-  .scene::after {
-    content: "";
-    position: absolute;
-    inset: -40%;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .scene::before {
-    background: radial-gradient(circle at 0% 0%, var(--glow-a) 0%, transparent 45%);
-  }
-  .scene::after {
-    background: radial-gradient(circle at 100% 100%, var(--glow-b) 0%, transparent 45%);
-  }
-  .scene > * { position: relative; z-index: 1; }
+
 
   /* ---------- Header ---------- */
   .header {
@@ -93,8 +78,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     fill: none;
-    stroke-dasharray: 40;
-    stroke-dashoffset: 40;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
     animation: tick var(--loop) ease-in-out infinite;
   }
 
@@ -112,10 +97,10 @@
     100%     { stroke-dashoffset: 0; opacity: 0; }
   }
   @keyframes tick {
-    0%, 66%  { stroke-dashoffset: 40; }
+    0%, 66%  { stroke-dashoffset: 60; }
     78%      { stroke-dashoffset: 0; }
     92%      { stroke-dashoffset: 0; }
-    100%     { stroke-dashoffset: 40; }
+    100%     { stroke-dashoffset: 60; }
   }
 
   /* Two text states share one grid cell, so they never overlap visually */
