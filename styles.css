@@ -490,3 +490,128 @@ h2 { font-size: clamp(34px, 4vw, 48px); line-height: 1.15; font-weight: 800; mar
 .story-frame img {
   transform: none;
 }
+/* Full-screen chapter scene */
+.scene { position: relative; background: #0b0c10; }
+.scene-track { height: 400vh; }
+.scene-stage { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; }
+
+.scene-bg { position: absolute; inset: 0; z-index: 0; }
+.bg { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; overflow: hidden; }
+.bg.is-active { opacity: 1; }
+.bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: grid-drift 30s linear infinite;
+}
+@keyframes grid-drift { to { background-position: 60px 60px; } }
+
+.bg-1 { background: radial-gradient(ellipse at 30% 40%, rgba(237,23,48,0.22), transparent 55%), #0b0c10; }
+.bg-2 { background: linear-gradient(180deg, #0b0c10, #1a0608 70%, #0b0c10); }
+.bg-3 { background: radial-gradient(circle at 50% 50%, rgba(255,48,72,0.14), transparent 60%), #0b0c10; }
+.bg-4 { background: radial-gradient(circle at 50% 50%, rgba(97,199,154,0.16), transparent 55%), #0b0c10; }
+
+.glow {
+  position: absolute; left: 50%; top: 50%;
+  width: 520px; height: 520px; margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(237,23,48,0.35), transparent 65%);
+  animation: pulse 4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #ff3048, transparent);
+  box-shadow: 0 0 24px #ff3048;
+  animation: scan 3.2s linear infinite;
+}
+@keyframes scan { from { top: -2px; } to { top: 100%; } }
+
+.ring {
+  position: absolute; left: 50%; top: 50%;
+  width: 380px; height: 380px; margin: -190px 0 0 -190px;
+  border: 1px solid rgba(255,48,72,0.45);
+  border-radius: 50%;
+  animation: ring 3.5s ease-out infinite;
+}
+.ring.r2 { animation-delay: 1.75s; }
+@keyframes ring {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+.ok {
+  position: absolute; left: 50%; top: 50%;
+  width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(97,199,154,0.35), transparent 65%);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.scene-copy {
+  position: relative; z-index: 2;
+  height: 100%;
+  width: min(1160px, calc(100% - 64px));
+  margin: 0 auto;
+  display: flex; align-items: center;
+}
+.scene-chapter {
+  position: absolute; left: 0;
+  max-width: 760px;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  pointer-events: none;
+}
+.scene-chapter.is-active { opacity: 1; transform: none; pointer-events: auto; }
+.scene-chapter .chapter-num {
+  color: #FF3048;
+  font: 800 13px "Manrope", sans-serif;
+  letter-spacing: 0.6px;
+}
+.scene-chapter h2 {
+  font-size: clamp(38px, 6vw, 88px);
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -2px;
+  margin: 18px 0 22px;
+}
+.scene-chapter h2 span { color: #FF3048; display: block; }
+.scene-chapter p { color: #A4A5AD; font-size: 17px; line-height: 1.75; max-width: 460px; }
+.scene-chapter .button { margin-top: 26px; }
+
+.scene-nav {
+  position: absolute; right: 40px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: grid; gap: 18px;
+}
+.scene-nav span {
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  color: #747681;
+  font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+}
+.scene-nav span::after {
+  content: ""; width: 28px; height: 2px;
+  background: rgba(255,255,255,0.18);
+  transition: background 0.4s, width 0.4s;
+}
+.scene-nav span.is-on { color: #F4F4F5; }
+.scene-nav span.is-on::after { background: #ED1730; width: 46px; }
+
+/* Phones and reduced motion: simple stacked layout */
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .scene-track { height: auto; }
+  .scene-stage { position: static; height: auto; min-height: 0; padding: 90px 0; }
+  .scene-bg, .scene-nav { display: none; }
+  .scene-copy { display: block; height: auto; position: static; }
+  .scene-chapter { position: static; opacity: 1; transform: none; margin-bottom: 60px; pointer-events: auto; }
+}
