@@ -49,57 +49,65 @@
     });
   }
 
-  // Scroll story (GSAP + ScrollTrigger). Desktop with motion allowed only.
+  // Whole-story scene (GSAP + ScrollTrigger). Desktop with motion allowed only.
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const story = document.querySelector(".story");
+
   if (story && window.gsap && window.ScrollTrigger && !reduceMotion && window.innerWidth > 760) {
     gsap.registerPlugin(ScrollTrigger);
 
     const track = story.querySelector(".story-track");
+    const sticky = story.querySelector(".story-sticky");
+    const copy = story.querySelector(".story-copy");
+    const visual = story.querySelector(".story-visual");
+    const img = story.querySelector(".story-frame img");
     const chapters = gsap.utils.toArray(".chapter", story);
     const dots = gsap.utils.toArray(".story-progress span", story);
-    const image = story.querySelector(".story-frame img");
-    let currentStep = -1;
+    const n = chapters.length;
 
-    const showChapter = (index) => {
-      if (index === currentStep) return;
-      currentStep = index;
+    // Screenshot position for each chapter (x, y, zoom).
+    const pans = [
+      { x: -6, y: 0, s: 1.12 },
+      { x: 0, y: -3, s: 1.06 },
+      { x: 5, y: 2, s: 1.1 },
+      { x: 0, y: 0, s: 1.02 }
+    ];
 
-      chapters.forEach((chapter, i) => chapter.classList.toggle("is-active", i === index));
-      dots.forEach((dot, i) => dot.classList.toggle("is-on", i <= index));
-      story.dataset.step = String(index);
+    // Starting state.
+    gsap.set(chapters, { autoAlpha: 0, y: 60 });
+    gsap.set(chapters[0], { autoAlpha: 1, y: 0 });
+    gsap.set(img, { xPercent: pans[0].x, yPercent: pans[0].y, scale: pans[0].s });
+    gsap.set(dots, { backgroundColor: "rgba(255,255,255,0.14)" });
+    gsap.set(dots[0], { backgroundColor: "#ED1730" });
 
-      gsap.fromTo(
-        chapters[index].querySelectorAll(".chapter-num, h2, p, .button"),
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" }
-      );
-    };
-
-    ScrollTrigger.create({
-      trigger: track,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: true,
-      onUpdate: (self) => {
-        const index = Math.min(chapters.length - 1, Math.floor(self.progress * chapters.length));
-        showChapter(index);
+    const tl = gsap.timeline({
+      defaults: { ease: "power2.inOut" },
+      scrollTrigger: {
+        trigger: track,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1
       }
     });
 
-    // Screenshot drifts and settles as you scroll through the story.
-    gsap.fromTo(
-      image,
-      { scale: 1.15, yPercent: -4 },
-      {
-        scale: 1,
-        yPercent: 4,
-        ease: "none",
-        scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: true }
-      }
-    );
+    // The whole stage drifts as one unit.
+    tl.fromTo(copy, { y: 30 }, { y: -30, duration: n, ease: "none" }, 0);
+    tl.fromTo(visual, { y: -30 }, { y: 30, duration: n, ease: "none" }, 0);
+    tl.fromTo(story, { backgroundPosition: "0% 0%" }, { backgroundPosition: "100% 100%", duration: n, ease: "none" }, 0);
 
-    showChapter(0);
+    // Each chapter hands off to the next, and the screenshot pans with it.
+    for (let i = 1; i < n; i++) {
+      const start = i - 0.6;
+      tl.to(chapters[i - 1], { autoAlpha: 0, y: -60, duration: 0.6 }, start);
+      tl.fromTo(chapters[i], { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.6 }, start);
+      tl.to(img, {
+        xPercent: pans[i].x,
+        yPercent: pans[i].y,
+        scale: pans[i].s,
+        duration: 0.9
+      }, start);
+      tl.to(dots[i], { backgroundColor: "#ED1730", duration: 0.3 }, start);
+    }
   }
 
   // Native dialog keeps the full-size dashboard preview keyboard accessible.
