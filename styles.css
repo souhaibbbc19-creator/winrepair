@@ -475,3 +475,18 @@ h2 { font-size: clamp(34px, 4vw, 48px); line-height: 1.15; font-weight: 800; mar
 .story-frame {
   will-change: transform;
 }
+/* Whole-page story motion */
+.story {
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(237, 23, 48, 0.16), transparent 45%),
+    radial-gradient(ellipse at 80% 70%, rgba(255, 48, 72, 0.08), transparent 40%),
+    #0e0f14;
+  background-size: 140% 140%;
+  background-repeat: no-repeat;
+}
+.chapter {
+  transition: none;
+}
+.story-frame img {
+  transform: none;
+}
