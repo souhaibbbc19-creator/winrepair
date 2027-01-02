@@ -356,3 +356,50 @@ h2 { font-size: clamp(34px, 4vw, 48px); line-height: 1.15; font-weight: 800; mar
 body {
   overflow-x: clip;
 }
+/* Screenshot fix: override older rules */
+.showcase,
+.showcase .container,
+.showcase-grid {
+  max-width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  transform: none !important;
+  left: auto !important;
+  right: auto !important;
+}
+
+.showcase-grid > * {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.screenshot-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  transform: none !important;
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 18px !important;
+  background: #111216 !important;
+}
+
+.screenshot-card img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.screenshot-card figcaption {
+  display: flex !important;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #A4A5AD;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
